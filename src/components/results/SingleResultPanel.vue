@@ -70,27 +70,27 @@ function fmt(val: number | undefined, precision: number): string {
           <div class="flex items-center justify-between">
             <span class="text-gray-600">{{ t('result.edlForce') }}</span>
             <span class="font-mono">{{ fmt(store.result.pedl, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.atm') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-gray-600">{{ t('result.vdwForce') }}</span>
             <span class="font-mono">{{ fmt(store.result.pvdW, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.atm') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-gray-600">{{ t('result.hydrationForce') }}</span>
             <span class="font-mono">{{ fmt(store.result.phy, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.atm') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
           </div>
           <div class="flex items-center justify-between font-medium">
             <span class="text-gray-700">{{ t('result.dlvoForce') }}</span>
             <span class="font-mono text-blue-700">{{ fmt(store.result.pdlvo, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.atm') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
           </div>
           <div class="flex items-center justify-between font-semibold">
             <span class="text-gray-800">{{ t('result.netForce') }}</span>
             <span class="font-mono text-indigo-700">{{ fmt(store.result.pnet, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.atm') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-gray-600">{{ t('result.electricField') }}</span>
