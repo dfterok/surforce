@@ -7,5 +7,6 @@
  */
 
 export function forceVdW(A: number, d: number): number {
+  if (d <= 0) return -Infinity
   return -A / (6 * Math.PI * d * d * d)
 }

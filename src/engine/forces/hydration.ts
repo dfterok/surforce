@@ -12,6 +12,6 @@
 import { exp } from 'mathjs'
 
 export function forceHydration(d: number): number {
-  // d × 1e9 converts m to nm; decay rate 5.76 nm⁻¹
+  if (d <= 0) return 3.374e9
   return 3.374e9 * Number(exp(-5.76 * d * 1e9))
 }

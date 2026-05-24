@@ -36,8 +36,8 @@ export function midPotential(
         - (0.25 * d * k * Number(exp(-1 * ZFR * x / 2)))
       )
     },
-    psi0, // Initial guess: near surface potential
-    { domain: [psi0 * 2, -1e-10] }, // Should be negative
+    Math.min(psi0, -1e-6), // Initial guess: negative side
+    { domain: [Math.min(psi0 * 2, 0), -1e-10] },
   )
 
   // Clamp: midplane potential must be negative (repulsive system)

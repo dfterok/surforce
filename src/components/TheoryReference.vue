@@ -151,17 +151,18 @@ function toggle() { showTheory.value = !showTheory.value }
         <h3 class="font-semibold text-gray-800 border-b pb-1 mb-3">6. 表面电荷密度 σ / Surface Charge Density</h3>
         <p class="text-gray-600 text-xs mb-2">Grahame 方程：由表面势和体相离子浓度计算表面电荷密度。</p>
         <div class="bg-gray-50 rounded p-3">
-          <FormulaDisplay latex="\sigma = \sqrt{\frac{\varepsilon R T}{2\pi}\left[c_1\!\left(e^{-Z_1F\psi_0/RT}-1\right)+c_2\!\left(e^{-Z_2F\psi_0/RT}-1\right)\right]}\times 100" />
+          <FormulaDisplay latex="\sigma = \sqrt{2\varepsilon R T\left[c_1\!\left(e^{-Z_1F\psi_0/RT}-1\right)+c_2\!\left(e^{-Z_2F\psi_0/RT}-1\right)\right]}" />
         </div>
-        <p class="text-gray-600 text-xs mt-1">其中 c₁, Z₁ 和 c₂, Z₂ 为正、负离子的浓度和价态，随电解质类型 (1:1, 1:2, 2:1) 不同。</p>
+        <p class="text-gray-600 text-xs mt-1">其中 c₁, Z₁ 和 c₂, Z₂ 为正、负离子的浓度 (mol/m³) 和价态，随电解质类型 (1:1, 1:2, 2:1) 不同。结果单位 C/m²。</p>
       </section>
 
       <!-- 7. Electric Field -->
       <section>
         <h3 class="font-semibold text-gray-800 border-b pb-1 mb-3">7. 电场强度 E / Electric Field</h3>
         <div class="bg-gray-50 rounded p-3">
-          <FormulaDisplay latex="E = -\sqrt{\frac{8\pi RT}{\varepsilon}\cdot c\cdot 1000\cdot\left(e^{-ZF\psi(x)/RT}-1\right)}" />
+          <FormulaDisplay latex="E = -\sqrt{\frac{2RT}{\varepsilon}\cdot c_{\text{SI}}\cdot\left(e^{-ZF\psi(x)/RT}-1\right)}" />
         </div>
+        <p class="text-gray-600 text-xs mt-1">其中 c_SI 为 mol/m³，ε 为 F/m。结果单位 V/m。</p>
       </section>
 
       <!-- 8. Forces -->
@@ -170,21 +171,21 @@ function toggle() { showTheory.value = !showTheory.value }
 
         <p class="font-medium text-gray-700 mb-1">8.1 EDL 力（双电层排斥力）：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
-          <FormulaDisplay latex="P_{\text{EDL}} = \frac{2RTc}{100}\left[\cosh\!\left(\frac{ZF\psi_{mid}}{RT}\right)-1\right]\times 101325\;\text{(Pa)}" />
+          <FormulaDisplay latex="P_{\text{EDL}} = 2RTc_{\text{SI}}\left[\cosh\!\left(\frac{ZF\psi_{mid}}{RT}\right)-1\right]\;\text{(Pa)}" />
         </div>
-        <p class="text-gray-600 text-xs mb-3">两板间重叠双电层产生的渗透排斥压。引擎内部以 atm 计算，输出转换为 Pa。</p>
+        <p class="text-gray-600 text-xs mb-3">两板间重叠双电层产生的渗透排斥压。c_SI 为 mol/m³，结果直接输出 Pa。</p>
 
         <p class="font-medium text-gray-700 mb-1">8.2 van der Waals 力（范德华引力）：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
-          <FormulaDisplay latex="P_{\text{vdW}} = -\frac{A}{6\pi\,(d/10)^3}\times\frac{1}{10^5}\times 101325\;\text{(Pa)}" />
+          <FormulaDisplay latex="P_{\text{vdW}} = -\frac{A}{6\pi d^3}\;\text{(Pa)}" />
         </div>
-        <p class="text-gray-600 text-xs mb-3">平板间 Hamaker 均匀介质近似下的 van der Waals 吸引力，与板间距的三次方成反比。</p>
+        <p class="text-gray-600 text-xs mb-3">平板间 Hamaker 均匀介质近似下的 van der Waals 吸引力。A 为 Hamaker 常数 (J)，d 为板间距 (m)。</p>
 
         <p class="font-medium text-gray-700 mb-1">8.3 水化力（短程排斥）：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
-          <FormulaDisplay latex="P_{\text{hy}} = 3.33\times 10^4 \cdot \exp(-5.76\times d/10\times 10^9)" />
+          <FormulaDisplay latex="P_{\text{hy}} = 3.374\times 10^9 \cdot \exp(-5.76\,d_{\text{nm}})\;\text{(Pa)}" />
         </div>
-        <p class="text-gray-600 text-xs mb-3">短程指数衰减排斥力，特征衰减长度约 1.7 nm。本工具的独有特色。</p>
+        <p class="text-gray-600 text-xs mb-3">短程指数衰减排斥力，d_nm 为距离 (nm)，特征衰减长度约 0.174 nm。本工具的独有特色。</p>
 
         <p class="font-medium text-gray-700 mb-1">8.4 DLVO 合力：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
