@@ -21,7 +21,7 @@ function fmt(val: number | undefined, precision: number): string {
       {{ store.error }}
     </div>
 
-    <div v-else-if="store.result" class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+    <div v-else-if="store.result" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
       <!-- ψ₀ -->
       <div class="flex items-center justify-between">
         <span class="text-gray-600">{{ t('result.surfacePotential') }}</span>
@@ -65,7 +65,7 @@ function fmt(val: number | undefined, precision: number): string {
       </div>
 
       <!-- Forces -->
-      <div class="col-span-2 border-t border-gray-100 pt-2 mt-1">
+      <div class="col-span-1 sm:col-span-2 border-t border-gray-100 pt-2 mt-1">
         <div class="grid grid-cols-1 gap-y-2">
           <div class="flex items-center justify-between">
             <span class="text-gray-600">{{ t('result.edlForce') }}</span>

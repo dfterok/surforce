@@ -55,12 +55,12 @@ function resetDefaults() {
   <section class="mt-8 border-t pt-6">
     <h2 class="text-lg font-semibold text-gray-800 mb-3">力–距离曲线 / Force–Distance Curve</h2>
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-      <div class="space-y-4">
+      <div class="flex lg:flex-col flex-wrap gap-4">
         <ChartTypeSelector />
         <ChartRangeControls />
         <ConcentrationEditor />
       </div>
-      <div class="lg:col-span-3">
+      <div class="lg:col-span-3 min-w-0">
         <ForceDistanceChart />
       </div>
     </div>

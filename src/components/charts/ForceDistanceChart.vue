@@ -193,5 +193,5 @@ watch(
 </script>
 
 <template>
-  <div ref="chartEl" class="w-full" style="height: 420px" />
+  <div ref="chartEl" class="w-full h-[320px] sm:h-[420px]" />
 </template>
