@@ -106,14 +106,14 @@ function toggle() { showTheory.value = !showTheory.value }
           <FormulaDisplay latex="\psi_0 = -\frac{2RT}{ZF}\ln\!\left(\frac{1-a}{1+a}\right)" />
         </div>
 
-        <p class="font-medium text-gray-700 text-xs mb-1">1:2 电解质（如 Na₂SO₄）：</p>
-        <div class="bg-gray-50 rounded p-3 mb-2">
-          <FormulaDisplay latex="\psi_0 = -\frac{RT}{ZF}\ln\!\left(\frac{b^2+4b+1}{b^2-2b+1}\right)" />
-        </div>
-
-        <p class="font-medium text-gray-700 text-xs mb-1">2:1 电解质（如 CaCl₂）：</p>
+        <p class="font-medium text-gray-700 text-xs mb-1">1:2 电解质（如 CaCl₂, MgCl₂）：</p>
         <div class="bg-gray-50 rounded p-3 mb-2">
           <FormulaDisplay latex="\psi_0 = -\frac{RT}{F}\ln\!\left(\frac{(e^{2g}+1)^2}{e^{4g}-4e^{2g}+1}\right)" />
+        </div>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">2:1 电解质（如 Na₂SO₄, K₂CO₃）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-2">
+          <FormulaDisplay latex="\psi_0 = -\frac{RT}{ZF}\ln\!\left(\frac{b^2+4b+1}{b^2-2b+1}\right)" />
         </div>
       </section>
 
@@ -135,14 +135,14 @@ function toggle() { showTheory.value = !showTheory.value }
           <FormulaDisplay latex="\psi(x) = \frac{4RT}{ZF}\operatorname{artanh}\!\left[\tanh\!\left(\frac{ZF\psi_0}{4RT}\right)\cdot e^{-\kappa x}\right]" />
         </div>
 
-        <p class="font-medium text-gray-700 text-xs mb-1">1:2 电解质：</p>
-        <div class="bg-gray-50 rounded p-3 mb-2">
-          <FormulaDisplay latex="\psi(x) = -\frac{RT}{F}\ln\!\left(1+\frac{6\,i\,e^{\kappa x}}{(i\,e^{\kappa x}-1)^2}\right)" />
-        </div>
-
-        <p class="font-medium text-gray-700 text-xs mb-1">2:1 电解质：</p>
+        <p class="font-medium text-gray-700 text-xs mb-1">1:2 电解质（如 CaCl₂）：</p>
         <div class="bg-gray-50 rounded p-3 mb-2">
           <FormulaDisplay latex="\psi(x) = \frac{RT}{F}\ln\!\left(\frac{3}{2}\tanh^2\!\left(\frac{\kappa x}{2}+i\right)-\frac{1}{2}\right)" />
+        </div>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">2:1 电解质（如 Na₂SO₄）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-2">
+          <FormulaDisplay latex="\psi(x) = -\frac{RT}{F}\ln\!\left(1+\frac{6\,i\,e^{\kappa x}}{(i\,e^{\kappa x}-1)^2}\right)" />
         </div>
       </section>
 
