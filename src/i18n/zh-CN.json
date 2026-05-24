@@ -1,0 +1,56 @@
+{
+  "app": {
+    "title": "Surforce — 胶体表面性质与相互作用分析系统",
+    "subtitle": "Colloidal Surface Properties & Particle Interaction Calculator"
+  },
+  "input": {
+    "title": "参数输入 / Parameters",
+    "gasConstant": "气体常数 R",
+    "temperature": "温度 T",
+    "faradayConstant": "法拉第常数 F",
+    "cec": "阳离子交换容量 CEC",
+    "specificSurface": "比表面积 S",
+    "distance": "颗粒间距 x",
+    "permittivity": "介电常数 ε",
+    "hamakerConstant": "有效 Hamaker 常数 A",
+    "concentration": "电解质浓度 c",
+    "calcMode": "计算模式",
+    "equation": "方程求解",
+    "manual": "指定 ψ₀",
+    "manualPsi0": "手动 ψ₀",
+    "ionType": "离子类型",
+    "electrolyte": "电解质类型",
+    "calculate": "计算"
+  },
+  "result": {
+    "title": "计算结果 / Results",
+    "surfacePotential": "表面电位 ψ₀",
+    "midPotential": "中间面电位 ψ(λ/2)",
+    "xPotential": "x处电位 ψ(x)",
+    "chargeDensity": "电荷密度 σ₀",
+    "debyeLength": "Debye 长度 κ",
+    "debyeLengthInverse": "1/κ",
+    "edlForce": "EDL 力",
+    "vdwForce": "van der Waals 力",
+    "hydrationForce": "水化力",
+    "dlvoForce": "DLVO 力",
+    "netForce": "净力",
+    "electricField": "电场强度 E"
+  },
+  "units": {
+    "jKmol": "J/(K·mol)",
+    "K": "K",
+    "Cmol": "C/mol",
+    "cmolkg": "cmol/kg",
+    "m2g": "m²/g",
+    "nm": "nm",
+    "c2jdm": "F/m",
+    "j": "J",
+    "molL": "mol/L",
+    "v": "V",
+    "cm2": "C/m²",
+    "1m": "1/m",
+    "atm": "Pa",
+    "vm": "V/m"
+  }
+}

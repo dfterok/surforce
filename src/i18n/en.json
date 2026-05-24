@@ -1,0 +1,56 @@
+{
+  "app": {
+    "title": "Surforce — Colloidal Surface Properties & Interaction Calculator",
+    "subtitle": "胶体表面性质与相互作用分析系统"
+  },
+  "input": {
+    "title": "Parameters",
+    "gasConstant": "Gas constant R",
+    "temperature": "Temperature T",
+    "faradayConstant": "Faraday constant F",
+    "cec": "CEC",
+    "specificSurface": "Specific surface S",
+    "distance": "Distance x",
+    "permittivity": "Permittivity ε",
+    "hamakerConstant": "Hamaker constant A",
+    "concentration": "Concentration c",
+    "calcMode": "Calculation mode",
+    "equation": "Equation",
+    "manual": "Manual ψ₀",
+    "manualPsi0": "Manual ψ₀",
+    "ionType": "Ion type",
+    "electrolyte": "Electrolyte type",
+    "calculate": "Calculate"
+  },
+  "result": {
+    "title": "Results",
+    "surfacePotential": "Surface potential ψ₀",
+    "midPotential": "Midplane potential ψ(λ/2)",
+    "xPotential": "Potential at x ψ(x)",
+    "chargeDensity": "Charge density σ₀",
+    "debyeLength": "Debye parameter κ",
+    "debyeLengthInverse": "1/κ",
+    "edlForce": "EDL force",
+    "vdwForce": "van der Waals force",
+    "hydrationForce": "Hydration force",
+    "dlvoForce": "DLVO force",
+    "netForce": "Net force",
+    "electricField": "Electric field E"
+  },
+  "units": {
+    "jKmol": "J/(K·mol)",
+    "K": "K",
+    "Cmol": "C/mol",
+    "cmolkg": "cmol/kg",
+    "m2g": "m²/g",
+    "nm": "nm",
+    "c2jdm": "F/m",
+    "j": "J",
+    "molL": "mol/L",
+    "v": "V",
+    "cm2": "C/m²",
+    "1m": "1/m",
+    "atm": "Pa",
+    "vm": "V/m"
+  }
+}

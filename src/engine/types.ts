@@ -1,0 +1,112 @@
+/**
+ * Surforce Engine - Type Definitions
+ *
+ * Naming convention: physics symbols in engine, English full names in UI/Store.
+ * The mapping happens in pipeline.ts.
+ */
+
+// Electrolyte type: 1:1, 1:2, 2:1
+export enum ElectrolyteType {
+  /** Symmetric 1:1 (e.g., NaCl, KCl) */
+  E11 = 11,
+  /** Asymmetric 1:2 (e.g., Na2SO4) */
+  E12 = 12,
+  /** Asymmetric 2:1 (e.g., CaCl2) */
+  E21 = 21,
+}
+
+// Ion type with specific gamma coefficient
+export enum IonType {
+  Li = 'Li',
+  Na = 'Na',
+  K = 'K',
+  Cs = 'Cs',
+}
+
+// Ion gamma coefficients (steric effect)
+export const ION_GAMMA: Record<IonType, number> = {
+  [IonType.Li]: 1.0,
+  [IonType.Na]: 1.11,
+  [IonType.K]: 1.699,
+  [IonType.Cs]: 2.506,
+}
+
+// Calculation mode for surface potential
+export enum CalcMode {
+  /** Solve from CEC charge balance equation */
+  Equation = 'equation',
+  /** User-specified psi0 */
+  Manual = 'manual',
+}
+
+// Geometry type
+export enum GeometryType {
+  PlatePlate = 'plate-plate',
+  SpherePlate = 'sphere-plate',
+  SphereSphere = 'sphere-sphere',
+}
+
+// All input parameters for a calculation
+export interface InputParameters {
+  // Physical constants
+  R: number       // Gas constant, J/(K·mol)
+  T: number       // Temperature, K
+  F: number       // Faraday constant, C/mol
+  CEC: number     // Cation exchange capacity, cmol/kg
+  S: number       // Specific surface area, m²/g
+  epsilon: number // Permittivity, F/m
+  A: number       // Effective Hamaker constant, J
+  Z: number       // Ion valence (gamma coefficient applied)
+
+  // User inputs
+  c: number           // Electrolyte concentration, mol/L
+  d: number           // Surface separation distance, m (converted from nm)
+  psi0_manual: number // Manual surface potential, V
+  elect: ElectrolyteType
+  ionType: IonType
+  calcMode: CalcMode
+
+  // Geometry (for future phases)
+  geometry: GeometryType
+  sphereRadius1: number // nm, for sphere-plate or sphere-sphere
+  sphereRadius2: number // nm, for sphere-sphere
+}
+
+// Complete single-point calculation result
+export interface CalculationResult {
+  kappa: number       // Debye inverse length, 1/m
+  debyeLength: number // 1/kappa in nm
+  psi0: number        // Surface potential, V
+  psimid: number      // Midplane potential, V
+  psix: number        // Potential at distance x, V
+  sigma: number       // Surface charge density, C/m²
+  E: number           // Electric field at x, V/m
+  pedl: number        // EDL force, Pa
+  pvdW: number        // van der Waals force, Pa
+  phy: number         // Hydration force, Pa
+  pdlvo: number       // DLVO total force, Pa
+  pnet: number        // Net force (DLVO + hydration), Pa
+}
+
+// Force components (for charting)
+export interface ForceComponents {
+  edl: number
+  vdw: number
+  hydration: number
+  dlvo: number
+  net: number
+}
+
+// Batch calculation row
+export interface BatchRow {
+  c: number
+  d: number
+  result: CalculationResult
+}
+
+// Solver options
+export interface SolverOptions {
+  maxIter?: number
+  tol?: number
+  domain?: [number, number]  // [min, max] for bisection fallback
+}
