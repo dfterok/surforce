@@ -64,11 +64,11 @@ function toggle() { showTheory.value = !showTheory.value }
           </div>
           <div>
             <p class="font-medium text-gray-800">电解质类型 / Electrolyte Type</p>
-            <p class="text-gray-600 text-xs mt-1 mb-2">表示溶液中正负离子的价态比例。不同类型对应不同的 Poisson-Boltzmann 方程解析解：</p>
+            <p class="text-gray-600 text-xs mt-1 mb-2">表示溶液中阳离子与阴离子的数目比。不同类型对应不同的 Poisson-Boltzmann 方程解析解：</p>
             <ul class="text-gray-600 text-xs space-y-1 ml-3 list-disc list-inside">
               <li><strong>1:1</strong> — 对称电解质（如 NaCl, KCl）：正负离子均为一价，Poisson-Boltzmann 方程有最简单的解析形式，使用 tanh/artanh 函数。</li>
-              <li><strong>1:2</strong> — 非对称电解质（如 Na₂SO₄, K₂CO₃）：阳离子一价、阴离子二价。双电层结构不对称，表面势方程需额外处理二价阴离子的贡献。</li>
-              <li><strong>2:1</strong> — 非对称电解质（如 CaCl₂, MgCl₂）：阳离子二价、阴离子一价。二价阳离子对表面势有更强的屏蔽效应，相同的浓度下 κ 更大。</li>
+              <li><strong>1:2</strong> — 非对称电解质（如 CaCl₂, MgCl₂）：1 个二价阳离子、2 个一价阴离子。二价阳离子对表面势有更强的屏蔽效应，相同浓度下 κ 更大。</li>
+              <li><strong>2:1</strong> — 非对称电解质（如 Na₂SO₄, K₂CO₃）：2 个一价阳离子、1 个二价阴离子。双电层结构不对称，表面势方程需额外处理二价阴离子的贡献。</li>
             </ul>
           </div>
           <div>

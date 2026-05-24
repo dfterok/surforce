@@ -142,11 +142,11 @@ const params = useParametersStore()
           1:1
         </label>
         <label class="flex items-center gap-1 text-sm">
-          <input type="radio" v-model="params.electrolyteType" :value="12" />
+          <input type="radio" v-model="params.electrolyteType" :value="21" />
           1:2
         </label>
         <label class="flex items-center gap-1 text-sm">
-          <input type="radio" v-model="params.electrolyteType" :value="21" />
+          <input type="radio" v-model="params.electrolyteType" :value="12" />
           2:1
         </label>
       </div>
