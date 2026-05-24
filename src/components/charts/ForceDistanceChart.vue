@@ -103,6 +103,7 @@ function updateChart() {
 function getLayout(): Partial<Plotly.Layout> {
   const yType = chartStore.yLog ? 'log' : 'linear'
   return {
+    autosize: true,
     title: { text: 'Force–Distance Curve' },
     xaxis: {
       title: { text: 'Distance (nm)' },
@@ -193,5 +194,7 @@ watch(
 </script>
 
 <template>
-  <div ref="chartEl" class="w-full h-[320px] sm:h-[420px]" />
+  <div class="w-full overflow-hidden">
+    <div ref="chartEl" class="w-full h-[320px] sm:h-[420px]" />
+  </div>
 </template>

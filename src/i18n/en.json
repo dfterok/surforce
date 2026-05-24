@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Surforce — Colloidal Surface Properties & Interaction Calculator",
-    "subtitle": "胶体表面性质与相互作用分析系统"
+    "subtitle": "Colloidal Surface Properties & Interaction Calculator"
   },
   "input": {
     "title": "Parameters",
