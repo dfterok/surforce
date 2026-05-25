@@ -8,8 +8,6 @@
  * Result: m⁻¹
  */
 
-import { sqrt } from 'mathjs'
-
 export function kappa(
   F: number,
   Z: number,
@@ -18,5 +16,5 @@ export function kappa(
   R: number,
   T: number,
 ): number {
-  return sqrt(2 * F * F * Z * Z * c / epsilon / R / T) as number
+  return Math.sqrt(2 * F * F * Z * Z * c / epsilon / R / T)
 }

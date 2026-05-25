@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
-import type { BatchRow, PhSweepRow } from '../engine/types'
+import type { BatchRow, PhSweepRow, ScmSweepRow } from '../engine/types'
 
 const COLUMNS = [
   { key: 'c', header: 'c (mol/L)' },
@@ -93,6 +93,52 @@ export function exportPhToCsv(rows: PhSweepRow[], filename = 'surforce-ph.csv') 
   const lines = [headers.join(',')]
   for (const row of rows) {
     const obj = phRowToObject(row)
+    lines.push(headers.map(h => String(obj[h] ?? '')).join(','))
+  }
+  const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })
+  saveAs(blob, filename)
+}
+
+// --- SCM sweep export ---
+
+const SCM_COLUMNS = [
+  { key: 'pH', header: 'pH' },
+  { key: 'psi0', header: 'ψ₀ (V)' },
+  { key: 'f_SOH2', header: 'f(≡SOH₂⁺)' },
+  { key: 'f_SOH', header: 'f(≡SOH)' },
+  { key: 'f_SONeg', header: 'f(≡SO⁻)' },
+  { key: 'sigma_perm', header: 'σ_perm (C/m²)' },
+  { key: 'sigma_pH', header: 'σ_pH (C/m²)' },
+  { key: 'sigma_total', header: 'σ_total (C/m²)' },
+]
+
+function scmRowToObject(row: ScmSweepRow): Record<string, number> {
+  return {
+    'pH': row.pH,
+    'ψ₀ (V)': row.psi0,
+    'f(≡SOH₂⁺)': row.speciation.f_SOH2,
+    'f(≡SOH)': row.speciation.f_SOH,
+    'f(≡SO⁻)': row.speciation.f_SONeg,
+    'σ_perm (C/m²)': row.charge.sigma_perm,
+    'σ_pH (C/m²)': row.charge.sigma_pH,
+    'σ_total (C/m²)': row.charge.sigma_total,
+  }
+}
+
+export function exportScmToXlsx(rows: ScmSweepRow[], filename = 'surforce-scm.xlsx') {
+  const data = rows.map(scmRowToObject)
+  const ws = XLSX.utils.json_to_sheet(data)
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws, 'SCM Results')
+  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' })
+  saveAs(new Blob([buf], { type: 'application/octet-stream' }), filename)
+}
+
+export function exportScmToCsv(rows: ScmSweepRow[], filename = 'surforce-scm.csv') {
+  const headers = SCM_COLUMNS.map(c => c.header)
+  const lines = [headers.join(',')]
+  for (const row of rows) {
+    const obj = scmRowToObject(row)
     lines.push(headers.map(h => String(obj[h] ?? '')).join(','))
   }
   const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })

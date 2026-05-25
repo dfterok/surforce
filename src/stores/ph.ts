@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
-import { scmSweep, phRange } from '../engine/scm-sweep'
 import { phSweep } from '../engine/ph-sweep'
+import { sciNotation } from '../engine/constants'
 import type { InputParameters, PhSweepRow, ScmSweepRow, ScmModel } from '../engine/types'
 
 const STORAGE_KEY = 'surforce-ph'
@@ -16,6 +16,30 @@ function parseNumberList(text: string): number[] {
 }
 
 export const usePhStore = defineStore('ph', () => {
+  // Physical constants
+  const gasConstant = ref(8.314)         // R, J/(K·mol)
+  const temperature = ref(298)           // T, K
+  const faradayConstant = ref(96485)     // F, C/mol
+
+  // Surface / material properties
+  const cec = ref(0)                     // cmol/kg — 0 for oxides in SCM
+  const specificSurface = ref(48)        // S, m²/g
+
+  // Scientific notation inputs
+  const epsilonMantissa = ref(7.08)
+  const epsilonExponent = ref(-10)
+  const hamakerMantissa = ref(5)
+  const hamakerExponent = ref(-20)
+  const concMantissa = ref(1)
+  const concExponent = ref(-4)
+
+  // Distance (nm)
+  const distance = ref(1)
+
+  // Ion & electrolyte
+  const ionType = ref('Na')
+  const electrolyteType = ref(11)
+
   // Surface chemistry parameters
   const siteDensity = ref(10)     // Ns, μmol/m²
   const pKa1 = ref(4.0)
@@ -37,11 +61,15 @@ export const usePhStore = defineStore('ph', () => {
 
   const pHValues = computed(() => parseNumberList(pHText.value))
 
-  // Derived concentration values
+  // Derived values
+  const permittivity = () => sciNotation(epsilonMantissa.value, epsilonExponent.value)  // F/m
+  const hamakerConstant = () => sciNotation(hamakerMantissa.value, hamakerExponent.value)  // J
+  const concentration = () => sciNotation(concMantissa.value, concExponent.value)  // mol/L
+  const distanceInternal = () => distance.value * 1e-9  // nm → m
   const solidConcentration = () => solidConcMantissa.value * Math.pow(10, solidConcExponent.value) // g/L
   const adsorbateConcentration = () => adsorbateConcMantissa.value * Math.pow(10, adsorbateConcExponent.value) // mol/L
 
-  // pH-force results (from pipeline)
+  // pH-force results
   const results = ref<PhSweepRow[]>([])
   const computing = ref(false)
 
@@ -60,22 +88,6 @@ export const usePhStore = defineStore('ph', () => {
         pKa2: pKa2.value,
       }
       results.value = phSweep(params, pHValues.value)
-
-      // Also run SCM sweep for speciation/charge curves (dense pH range)
-      const continuousPH = phRange(2, 12, 200)
-      const scmParams: InputParameters = {
-        ...baseParams,
-        calcMode: 'equation',
-        scmModel: scmModel.value,
-        Ns: siteDensity.value,
-        pKa1: pKa1.value,
-        pKa2: pKa2.value,
-        C1: C1.value,
-        C2: C2.value,
-        logKPlus: logKPlus.value,
-        logKMinus: logKMinus.value,
-      }
-      scmResults.value = scmSweep(scmParams, continuousPH)
     } finally {
       computing.value = false
     }
@@ -88,6 +100,20 @@ export const usePhStore = defineStore('ph', () => {
 
   function saveToStorage() {
     const data = {
+      gasConstant: gasConstant.value,
+      temperature: temperature.value,
+      faradayConstant: faradayConstant.value,
+      cec: cec.value,
+      specificSurface: specificSurface.value,
+      epsilonMantissa: epsilonMantissa.value,
+      epsilonExponent: epsilonExponent.value,
+      hamakerMantissa: hamakerMantissa.value,
+      hamakerExponent: hamakerExponent.value,
+      concMantissa: concMantissa.value,
+      concExponent: concExponent.value,
+      distance: distance.value,
+      ionType: ionType.value,
+      electrolyteType: electrolyteType.value,
       siteDensity: siteDensity.value,
       pKa1: pKa1.value,
       pKa2: pKa2.value,
@@ -110,6 +136,20 @@ export const usePhStore = defineStore('ph', () => {
     if (!raw) return
     try {
       const data = JSON.parse(raw)
+      if (data.gasConstant != null) gasConstant.value = data.gasConstant
+      if (data.temperature != null) temperature.value = data.temperature
+      if (data.faradayConstant != null) faradayConstant.value = data.faradayConstant
+      if (data.cec != null) cec.value = data.cec
+      if (data.specificSurface != null) specificSurface.value = data.specificSurface
+      if (data.epsilonMantissa != null) epsilonMantissa.value = data.epsilonMantissa
+      if (data.epsilonExponent != null) epsilonExponent.value = data.epsilonExponent
+      if (data.hamakerMantissa != null) hamakerMantissa.value = data.hamakerMantissa
+      if (data.hamakerExponent != null) hamakerExponent.value = data.hamakerExponent
+      if (data.concMantissa != null) concMantissa.value = data.concMantissa
+      if (data.concExponent != null) concExponent.value = data.concExponent
+      if (data.distance != null) distance.value = data.distance
+      if (data.ionType) ionType.value = data.ionType
+      if (data.electrolyteType != null) electrolyteType.value = data.electrolyteType
       if (data.siteDensity != null) siteDensity.value = data.siteDensity
       if (data.pKa1 != null) pKa1.value = data.pKa1
       if (data.pKa2 != null) pKa2.value = data.pKa2
@@ -126,15 +166,36 @@ export const usePhStore = defineStore('ph', () => {
     } catch { /* ignore corrupt data */ }
   }
 
-  watch([siteDensity, pKa1, pKa2, pHText, scmModel, C1, C2, logKPlus, logKMinus,
-    solidConcMantissa, solidConcExponent, adsorbateConcMantissa, adsorbateConcExponent], saveToStorage)
+  watch([
+    gasConstant, temperature, faradayConstant, cec, specificSurface,
+    epsilonMantissa, epsilonExponent, hamakerMantissa, hamakerExponent,
+    concMantissa, concExponent, distance, ionType, electrolyteType,
+    siteDensity, pKa1, pKa2, pHText, scmModel, C1, C2, logKPlus, logKMinus,
+    solidConcMantissa, solidConcExponent, adsorbateConcMantissa, adsorbateConcExponent,
+  ], saveToStorage)
 
   return {
+    // Physical constants
+    gasConstant, temperature, faradayConstant,
+    // Surface / material
+    cec, specificSurface,
+    // Scientific notation
+    epsilonMantissa, epsilonExponent, hamakerMantissa, hamakerExponent,
+    concMantissa, concExponent,
+    // Distance
+    distance,
+    // Ion & electrolyte
+    ionType, electrolyteType,
+    // Surface chemistry
     siteDensity, pKa1, pKa2, pHText, pHValues,
     scmModel, C1, C2, logKPlus, logKMinus,
     solidConcMantissa, solidConcExponent, adsorbateConcMantissa, adsorbateConcExponent,
+    // Derived
+    permittivity, hamakerConstant, concentration, distanceInternal,
     solidConcentration, adsorbateConcentration,
+    // Results
     results, scmResults, computing,
+    // Actions
     runPhSweep, clearResults, loadFromStorage,
   }
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch, nextTick } from 'vue'
 import Plotly from 'plotly.js-dist-min'
 import { usePhStore } from '../../stores/ph'
 
@@ -88,8 +88,7 @@ function getConfig(): Partial<Plotly.Config> {
   return { responsive: true, scrollZoom: true, modeBarButtonsToAdd: ['toImage'], displaylogo: false }
 }
 
-watch(() => phStore.scmResults, updateChart, { deep: false })
-onMounted(() => { updateChart() })
+watch(() => phStore.scmResults, () => nextTick(updateChart))
 </script>
 
 <template>
