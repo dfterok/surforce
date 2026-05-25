@@ -121,8 +121,8 @@ function getLayout(): Partial<Plotly.Layout> {
       ...(chartStore.yAuto ? {} : { range: [chartStore.yMin, chartStore.yMax] }),
     },
     showlegend: true,
-    legend: { x: 1, y: 1, xanchor: 'right', bgcolor: 'rgba(255,255,255,0.8)', bordercolor: '#e5e7eb', borderwidth: 1 },
-    margin: { l: 70, r: 20, t: 40, b: 60 },
+    legend: { x: 1.02, y: 1, xanchor: 'left', bgcolor: 'rgba(255,255,255,0.8)', bordercolor: '#e5e7eb', borderwidth: 1 },
+    margin: { l: 70, r: 140, t: 40, b: 60 },
     paper_bgcolor: 'transparent',
     plot_bgcolor: 'transparent',
     shapes: [{
