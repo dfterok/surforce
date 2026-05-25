@@ -82,13 +82,9 @@ export function phSurfacePotential(
     return sigPerm + sigPH - sigGouy
   }
 
-  // Clamp exp argument to avoid overflow: exp(40) ≈ 2.4e17, exp(-40) ≈ 4e-18
-  const maxExp = 40
   const fSafe = (psi0: number): number => {
     const arg = -F * psi0 / (R * T)
-    if (Math.abs(arg) > maxExp) {
-      // Approximate: very large positive arg → H_surf → ∞ → σ_pH → F*Ns*1e-6 (fully protonated)
-      // Very large negative arg → H_surf → 0 → σ_pH → -F*Ns*1e-6 (fully deprotonated)
+    if (Math.abs(arg) > 40) {
       const sigPH = arg > 0 ? F * Ns * 1e-6 : -F * Ns * 1e-6
       const sigGouy = chargeDensity(R, T, F, Z, elect, psi0, c, epsilon)
       return sigPerm + sigPH - sigGouy

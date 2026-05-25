@@ -78,7 +78,9 @@
     "C2": "外层电容 C₂ (F/m²)",
     "logKPlus": "阳离子结合常数 log K₊",
     "logKMinus": "阴离子结合常数 log K₋",
-    "scmAnalysis": "SCM 分析 — 物种分布与电荷"
+    "scmAnalysis": "SCM 分析 — 物种分布与电荷",
+    "solidConcentration": "固相浓度 Cs",
+    "adsorbateConcentration": "被吸附物浓度 C_ads"
   },
   "batch": {
     "title": "批量计算",
@@ -103,6 +105,7 @@
     "1m": "1/m",
     "pa": "Pa",
     "vm": "V/m",
-    "umolm2": "μmol/m²"
+    "umolm2": "μmol/m²",
+    "gl": "g/L"
   }
 }

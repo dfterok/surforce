@@ -52,7 +52,7 @@ function getConfig(): Partial<Plotly.Config> {
   return { responsive: true, scrollZoom: true, modeBarButtonsToAdd: ['toImage'], displaylogo: false }
 }
 
-watch(() => phStore.scmResults.length, updateChart)
+watch(() => phStore.scmResults, updateChart, { deep: false })
 onMounted(() => { updateChart() })
 </script>
 

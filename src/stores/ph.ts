@@ -23,6 +23,12 @@ export const usePhStore = defineStore('ph', () => {
   const pHText = ref('3, 5, 7, 9, 11')
   const scmModel = ref<ScmModel>('dlm')
 
+  // SCM concentration parameters
+  const solidConcMantissa = ref(10)    // 固相浓度 mantissa (g/L)
+  const solidConcExponent = ref(0)     // 固相浓度 exponent
+  const adsorbateConcMantissa = ref(1) // 被吸附物浓度 mantissa (mol/L)
+  const adsorbateConcExponent = ref(-4)// 被吸附物浓度 exponent
+
   // CCM / TLM parameters
   const C1 = ref(1.0)            // F/m²
   const C2 = ref(0.2)            // F/m²
@@ -30,6 +36,10 @@ export const usePhStore = defineStore('ph', () => {
   const logKMinus = ref(-5.0)    // anion binding constant
 
   const pHValues = computed(() => parseNumberList(pHText.value))
+
+  // Derived concentration values
+  const solidConcentration = () => solidConcMantissa.value * Math.pow(10, solidConcExponent.value) // g/L
+  const adsorbateConcentration = () => adsorbateConcMantissa.value * Math.pow(10, adsorbateConcExponent.value) // mol/L
 
   // pH-force results (from pipeline)
   const results = ref<PhSweepRow[]>([])
@@ -87,6 +97,10 @@ export const usePhStore = defineStore('ph', () => {
       C2: C2.value,
       logKPlus: logKPlus.value,
       logKMinus: logKMinus.value,
+      solidConcMantissa: solidConcMantissa.value,
+      solidConcExponent: solidConcExponent.value,
+      adsorbateConcMantissa: adsorbateConcMantissa.value,
+      adsorbateConcExponent: adsorbateConcExponent.value,
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   }
@@ -105,14 +119,21 @@ export const usePhStore = defineStore('ph', () => {
       if (data.C2 != null) C2.value = data.C2
       if (data.logKPlus != null) logKPlus.value = data.logKPlus
       if (data.logKMinus != null) logKMinus.value = data.logKMinus
+      if (data.solidConcMantissa != null) solidConcMantissa.value = data.solidConcMantissa
+      if (data.solidConcExponent != null) solidConcExponent.value = data.solidConcExponent
+      if (data.adsorbateConcMantissa != null) adsorbateConcMantissa.value = data.adsorbateConcMantissa
+      if (data.adsorbateConcExponent != null) adsorbateConcExponent.value = data.adsorbateConcExponent
     } catch { /* ignore corrupt data */ }
   }
 
-  watch([siteDensity, pKa1, pKa2, pHText, scmModel, C1, C2, logKPlus, logKMinus], saveToStorage)
+  watch([siteDensity, pKa1, pKa2, pHText, scmModel, C1, C2, logKPlus, logKMinus,
+    solidConcMantissa, solidConcExponent, adsorbateConcMantissa, adsorbateConcExponent], saveToStorage)
 
   return {
     siteDensity, pKa1, pKa2, pHText, pHValues,
     scmModel, C1, C2, logKPlus, logKMinus,
+    solidConcMantissa, solidConcExponent, adsorbateConcMantissa, adsorbateConcExponent,
+    solidConcentration, adsorbateConcentration,
     results, scmResults, computing,
     runPhSweep, clearResults, loadFromStorage,
   }

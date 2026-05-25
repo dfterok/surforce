@@ -1,14 +1,21 @@
 /**
- * Surface charge density σ (SI)
+ * Surface charge density σ₀ (SI) — Grahame equation
  *
- * Grahame equation:
- * σ = sqrt(2 ε R T Σ[cᵢ(exp(-ZᵢFψ₀/RT) - 1)])  [C/m²]
+ * σ₀ = sign(ψ₀) × √(2 ε R T Σ[cᵢ(exp(−ZᵢFψ₀/RT) − 1)])
  *
- * ε in F/m, cᵢ in mol/m³
+ * Returns signed charge density in C/m².
+ * ε in F/m, c in mol/L (converted internally to mol/m³).
  */
 
-import { sqrt, exp } from 'mathjs'
 import type { ElectrolyteType } from './types'
+
+const MAX_EXP = 700
+
+function safeExp(x: number): number {
+  if (x > MAX_EXP) return Infinity
+  if (x < -MAX_EXP) return 0
+  return Math.exp(x)
+}
 
 export function chargeDensity(
   R: number,
@@ -20,7 +27,8 @@ export function chargeDensity(
   c: number,       // mol/L
   epsilon: number,  // F/m
 ): number {
-  // Convert c to mol/m³ and determine ion concentrations/valences
+  if (psi0 === 0) return 0
+
   const cSI = c * 1000
   let c1: number, c2: number, Z1: number, Z2: number
 
@@ -35,8 +43,9 @@ export function chargeDensity(
     Z1 = 2 * Z; Z2 = -1 * Z
   }
 
-  return sqrt(2 * epsilon * R * T * (
-    c1 * (Number(exp(-1 * Z1 * F * psi0 / R / T)) - 1)
-    + c2 * (Number(exp(-1 * Z2 * F * psi0 / R / T)) - 1)
-  )) as number
+  const RT = R * T
+  const inner = c1 * (safeExp(-Z1 * F * psi0 / RT) - 1)
+              + c2 * (safeExp(-Z2 * F * psi0 / RT) - 1)
+
+  return Math.sign(psi0) * Math.sqrt(Math.max(0, 2 * epsilon * RT * inner))
 }
