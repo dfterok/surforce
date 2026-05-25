@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useChartStore } from '../../stores/chart'
 
+const { t } = useI18n()
 const chartStore = useChartStore()
 </script>
 
 <template>
   <div class="grid grid-cols-2 gap-2 text-sm">
     <div>
-      <label class="text-gray-600 text-xs">x min (nm)</label>
+      <label class="text-gray-600 text-xs">{{ t('chart.xMin') }}</label>
       <input
         v-model.number="chartStore.xMin"
         type="number"
@@ -17,7 +19,7 @@ const chartStore = useChartStore()
       />
     </div>
     <div>
-      <label class="text-gray-600 text-xs">x max (nm)</label>
+      <label class="text-gray-600 text-xs">{{ t('chart.xMax') }}</label>
       <input
         v-model.number="chartStore.xMax"
         type="number"
@@ -29,24 +31,24 @@ const chartStore = useChartStore()
     <div class="col-span-2">
       <label class="flex items-center gap-2 text-xs text-gray-600">
         <input v-model="chartStore.yAuto" type="checkbox" />
-        Auto y-range
+        {{ t('chart.yAuto') }}
       </label>
     </div>
     <div class="col-span-2">
       <label class="flex items-center gap-2 text-xs text-gray-600">
         <input v-model="chartStore.xLog" type="checkbox" />
-        Log x-axis
+        {{ t('chart.xLog') }}
       </label>
     </div>
     <div class="col-span-2">
       <label class="flex items-center gap-2 text-xs text-gray-600">
         <input v-model="chartStore.yLog" type="checkbox" />
-        Log y-axis (|value|)
+        {{ t('chart.yLog') }}
       </label>
     </div>
     <template v-if="!chartStore.yAuto">
       <div>
-        <label class="text-gray-600 text-xs">y min (Pa)</label>
+        <label class="text-gray-600 text-xs">{{ t('chart.yMin') }}</label>
         <input
           v-model.number="chartStore.yMin"
           type="number"
@@ -54,7 +56,7 @@ const chartStore = useChartStore()
         />
       </div>
       <div>
-        <label class="text-gray-600 text-xs">y max (Pa)</label>
+        <label class="text-gray-600 text-xs">{{ t('chart.yMax') }}</label>
         <input
           v-model.number="chartStore.yMax"
           type="number"

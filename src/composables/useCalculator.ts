@@ -1,5 +1,6 @@
 import { watch } from 'vue'
 import { useParametersStore } from '../stores/parameters'
+import { usePhStore } from '../stores/ph'
 import { useResultsStore } from '../stores/results'
 import { calculate } from '../engine/pipeline'
 import { ION_GAMMA } from '../engine/types'
@@ -7,6 +8,7 @@ import type { InputParameters } from '../engine/types'
 
 export function useCalculator() {
   const params = useParametersStore()
+  const phStore = usePhStore()
   const results = useResultsStore()
 
   function runCalculation() {
@@ -31,6 +33,14 @@ export function useCalculator() {
         sphereRadius1: 0,
         sphereRadius2: 0,
         ionType: params.ionType,
+      }
+
+      // Add pH parameters when in pH mode
+      if (params.calcMode === 'ph') {
+        input.pH = phStore.pHValues[0] ?? 7
+        input.Ns = phStore.siteDensity
+        input.pKa1 = phStore.pKa1
+        input.pKa2 = phStore.pKa2
       }
 
       const result = calculate(input)
@@ -59,6 +69,11 @@ export function useCalculator() {
       ionType: params.ionType,
       electrolyteType: params.electrolyteType,
       manualPsi0: params.manualPsi0,
+      // pH mode parameters
+      pH: phStore.pHValues[0],
+      Ns: phStore.siteDensity,
+      pKa1: phStore.pKa1,
+      pKa2: phStore.pKa2,
     }),
     () => { runCalculation() },
     { immediate: true, deep: true },

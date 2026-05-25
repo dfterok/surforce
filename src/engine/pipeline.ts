@@ -8,6 +8,7 @@
 
 import { kappa } from './kappa'
 import { surfPotential } from './surface-potential'
+import { phSurfacePotential } from './ph-surface-potential'
 import { midPotential } from './mid-potential'
 import { xPotential } from './x-potential'
 import { chargeDensity } from './charge-density'
@@ -32,6 +33,11 @@ export function calculate(params: InputParameters): CalculationResult {
   let psi0: number
   if (calcMode === 'equation' as string) {
     psi0 = surfPotential(CEC, S, Z, R, T, F, elect, k, c)
+  } else if (calcMode === 'ph' as string) {
+    psi0 = phSurfacePotential(
+      params.pH!, CEC, S, params.Ns!, params.pKa1!, params.pKa2!,
+      R, T, F, Z, elect, c, epsilon,
+    )
   } else {
     psi0 = psi0_manual
   }

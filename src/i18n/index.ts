@@ -4,7 +4,7 @@ import en from './en.json'
 
 const i18n = createI18n({
   legacy: false,
-  locale: 'zh-CN',
+  locale: localStorage.getItem('surforce-locale') || (navigator.language.startsWith('zh') ? 'zh-CN' : 'en'),
   fallbackLocale: 'en',
   messages: {
     'zh-CN': zhCN,

@@ -37,6 +37,8 @@ export enum CalcMode {
   Equation = 'equation',
   /** User-specified psi0 */
   Manual = 'manual',
+  /** 2-pK surface complexation + CEC permanent charge */
+  PH = 'ph',
 }
 
 // Geometry type
@@ -70,6 +72,12 @@ export interface InputParameters {
   geometry: GeometryType
   sphereRadius1: number // nm, for sphere-plate or sphere-sphere
   sphereRadius2: number // nm, for sphere-sphere
+
+  // pH mode parameters (used when calcMode === 'ph')
+  pH?: number       // Solution pH
+  Ns?: number       // Surface site density, μmol/m²
+  pKa1?: number     // First dissociation constant (≡SOH₂⁺ → ≡SOH + H⁺)
+  pKa2?: number     // Second dissociation constant (≡SOH → ≡SO⁻ + H⁺)
 }
 
 // Complete single-point calculation result
@@ -101,6 +109,12 @@ export interface ForceComponents {
 export interface BatchRow {
   c: number
   d: number
+  result: CalculationResult
+}
+
+// pH sweep calculation row
+export interface PhSweepRow {
+  pH: number
   result: CalculationResult
 }
 

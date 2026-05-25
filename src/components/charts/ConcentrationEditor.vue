@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useChartStore } from '../../stores/chart'
 
+const { t } = useI18n()
 const chartStore = useChartStore()
 const inputText = ref(chartStore.concentrations.join(', '))
 
@@ -20,7 +22,7 @@ function removeConc(idx: number) {
 <template>
   <div class="space-y-2">
     <label class="text-xs text-gray-600">
-      多浓度叠加 / Multi-concentration (mol/L, comma-separated)
+      {{ t('chart.concentrations') }}
     </label>
     <input
       v-model="inputText"

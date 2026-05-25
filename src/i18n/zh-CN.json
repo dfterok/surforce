@@ -3,6 +3,15 @@
     "title": "Surforce — 胶体表面性质与相互作用分析系统",
     "subtitle": "胶体表面性质与相互作用分析系统"
   },
+  "nav": {
+    "calculator": "DLVO 计算",
+    "scm": "SCM 模拟"
+  },
+  "scm": {
+    "title": "表面络合模拟",
+    "subtitle": "Surface Complexation Modeling — 多离子竞争吸附、表面物种分布、电荷-pH 曲线",
+    "comingSoon": "功能开发中..."
+  },
   "input": {
     "title": "参数输入 / Parameters",
     "gasConstant": "气体常数 R",
@@ -20,7 +29,9 @@
     "manualPsi0": "手动 ψ₀",
     "ionType": "离子类型",
     "electrolyte": "电解质类型",
-    "calculate": "计算"
+    "calculate": "计算",
+    "reset": "重置",
+    "phMode": "pH 模式"
   },
   "result": {
     "title": "计算结果 / Results",
@@ -37,6 +48,37 @@
     "netForce": "净力",
     "electricField": "电场强度 E"
   },
+  "chart": {
+    "title": "力–距离曲线",
+    "distance": "距离 (nm)",
+    "concentration": "浓度 (mol/L)",
+    "xMin": "x 最小 (nm)",
+    "xMax": "x 最大 (nm)",
+    "yMin": "y 最小 (Pa)",
+    "yMax": "y 最大 (Pa)",
+    "yAuto": "自动 y 范围",
+    "xLog": "对数 x 轴",
+    "yLog": "对数 y 轴 (|值|)",
+    "concentrations": "浓度列表 (mol/L)"
+  },
+  "ph": {
+    "title": "pH–作用力计算",
+    "siteDensity": "表面位点密度 Ns (μmol/m²)",
+    "pKa1": "pKa₁ (≡SOH₂⁺ → ≡SOH + H⁺)",
+    "pKa2": "pKa₂ (≡SOH → ≡SO⁻ + H⁺)",
+    "pHValues": "pH 值（逗号分隔）",
+    "paramsTitle": "pH 模型参数（2-pK 表面络合）",
+    "calculate": "pH 扫描计算",
+    "computing": "计算中..."
+  },
+  "batch": {
+    "title": "批量计算",
+    "calculate": "批量计算",
+    "computing": "计算中...",
+    "exportXlsx": "导出 XLSX",
+    "exportCsv": "导出 CSV",
+    "clear": "清空"
+  },
   "units": {
     "jKmol": "J/(K·mol)",
     "K": "K",
@@ -51,6 +93,7 @@
     "cm2": "C/m²",
     "1m": "1/m",
     "pa": "Pa",
-    "vm": "V/m"
+    "vm": "V/m",
+    "umolm2": "μmol/m²"
   }
 }

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useBatchStore } from '../../stores/batch'
 import { useParametersStore } from '../../stores/parameters'
 import { ION_GAMMA } from '../../engine/types'
 import type { InputParameters } from '../../engine/types'
 
+const { t } = useI18n()
 const batchStore = useBatchStore()
 const paramsStore = useParametersStore()
 
@@ -43,7 +45,7 @@ function runBatch() {
 <template>
   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
     <div>
-      <label class="text-xs text-gray-600">浓度 (mol/L)</label>
+      <label class="text-xs text-gray-600">{{ t('chart.concentration') }}</label>
       <input
         v-model="concText"
         type="text"
@@ -52,7 +54,7 @@ function runBatch() {
       />
     </div>
     <div>
-      <label class="text-xs text-gray-600">距离 (nm)</label>
+      <label class="text-xs text-gray-600">{{ t('chart.distance') }}</label>
       <input
         v-model="distText"
         type="text"
@@ -60,12 +62,20 @@ function runBatch() {
         class="w-full border rounded px-2 py-1.5 text-xs"
       />
     </div>
-    <button
-      @click="runBatch"
-      :disabled="batchStore.computing"
-      class="py-1.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors disabled:opacity-50"
-    >
-      {{ batchStore.computing ? '计算中...' : '批量计算' }}
-    </button>
+    <div class="flex gap-2">
+      <button
+        @click="runBatch"
+        :disabled="batchStore.computing"
+        class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors disabled:opacity-50"
+      >
+        {{ batchStore.computing ? t('batch.computing') : t('input.calculate') }}
+      </button>
+      <button
+        @click="batchStore.clearResults()"
+        class="shrink-0 py-2.5 px-4 border border-gray-300 text-gray-600 hover:bg-gray-100 text-sm rounded-lg transition-colors"
+      >
+        {{ t('input.reset') }}
+      </button>
+    </div>
   </div>
 </template>

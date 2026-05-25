@@ -8,6 +8,11 @@ const router = createRouter({
       name: 'calculator',
       component: () => import('../views/CalculatorView.vue'),
     },
+    {
+      path: '/scm',
+      name: 'scm',
+      component: () => import('../views/ScmView.vue'),
+    },
   ],
 })
 

@@ -42,7 +42,7 @@ function resetDefaults() {
           @click="resetDefaults"
           class="py-2 px-4 border border-gray-300 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
         >
-          重置
+          {{ t('input.reset') }}
         </button>
       </div>
     </div>
@@ -53,7 +53,7 @@ function resetDefaults() {
 
   <!-- Section 2: Force–Distance Chart -->
   <section class="mt-8 border-t pt-6">
-    <h2 class="text-lg font-semibold text-gray-800 mb-3">力–距离曲线 / Force–Distance Curve</h2>
+    <h2 class="text-lg font-semibold text-gray-800 mb-3">{{ t('chart.title') }}</h2>
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
       <div class="flex lg:flex-col flex-wrap gap-4">
         <ChartTypeSelector />
@@ -68,7 +68,7 @@ function resetDefaults() {
 
   <!-- Section 3: Batch Calculation -->
   <section class="mt-8 border-t pt-6">
-    <h2 class="text-lg font-semibold text-gray-800 mb-3">批量计算 / Batch Calculation</h2>
+    <h2 class="text-lg font-semibold text-gray-800 mb-3">{{ t('batch.title') }}</h2>
     <BatchControlPanel />
     <div class="mt-4">
       <BatchResultTable />

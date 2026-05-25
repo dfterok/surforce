@@ -3,6 +3,15 @@
     "title": "Surforce — Colloidal Surface Properties & Interaction Calculator",
     "subtitle": "Colloidal Surface Properties & Interaction Calculator"
   },
+  "nav": {
+    "calculator": "DLVO Calculator",
+    "scm": "SCM Simulation"
+  },
+  "scm": {
+    "title": "Surface Complexation Modeling",
+    "subtitle": "Multi-ion competitive adsorption, surface speciation, charge–pH curves",
+    "comingSoon": "Coming soon..."
+  },
   "input": {
     "title": "Parameters",
     "gasConstant": "Gas constant R",
@@ -20,7 +29,9 @@
     "manualPsi0": "Manual ψ₀",
     "ionType": "Ion type",
     "electrolyte": "Electrolyte type",
-    "calculate": "Calculate"
+    "calculate": "Calculate",
+    "reset": "Reset",
+    "phMode": "pH Mode"
   },
   "result": {
     "title": "Results",
@@ -37,6 +48,37 @@
     "netForce": "Net force",
     "electricField": "Electric field E"
   },
+  "chart": {
+    "title": "Force–Distance Curve",
+    "distance": "Distance (nm)",
+    "concentration": "Concentration (mol/L)",
+    "xMin": "x min (nm)",
+    "xMax": "x max (nm)",
+    "yMin": "y min (Pa)",
+    "yMax": "y max (Pa)",
+    "yAuto": "Auto y-range",
+    "xLog": "Log x-axis",
+    "yLog": "Log y-axis (|value|)",
+    "concentrations": "Concentrations (mol/L)"
+  },
+  "ph": {
+    "title": "pH–Force Calculation",
+    "siteDensity": "Surface site density Ns (μmol/m²)",
+    "pKa1": "pKa₁ (≡SOH₂⁺ → ≡SOH + H⁺)",
+    "pKa2": "pKa₂ (≡SOH → ≡SO⁻ + H⁺)",
+    "pHValues": "pH values (comma-separated)",
+    "paramsTitle": "pH Model Parameters (2-pK Surface Complexation)",
+    "calculate": "pH Sweep",
+    "computing": "Computing..."
+  },
+  "batch": {
+    "title": "Batch Calculation",
+    "calculate": "Batch Calculate",
+    "computing": "Computing...",
+    "exportXlsx": "Export XLSX",
+    "exportCsv": "Export CSV",
+    "clear": "Clear"
+  },
   "units": {
     "jKmol": "J/(K·mol)",
     "K": "K",
@@ -51,6 +93,7 @@
     "cm2": "C/m²",
     "1m": "1/m",
     "pa": "Pa",
-    "vm": "V/m"
+    "vm": "V/m",
+    "umolm2": "μmol/m²"
   }
 }

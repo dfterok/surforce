@@ -165,34 +165,108 @@ function toggle() { showTheory.value = !showTheory.value }
         <p class="text-gray-600 text-xs mt-1">其中 c_SI 为 mol/m³，ε 为 F/m。结果单位 V/m。</p>
       </section>
 
-      <!-- 8. Forces -->
+      <!-- 8. pH-Dependent Surface Potential -->
       <section>
-        <h3 class="font-semibold text-gray-800 border-b pb-1 mb-3">8. 各项作用力 / Interaction Forces</h3>
+        <h3 class="font-semibold text-gray-800 border-b pb-1 mb-3">8. pH 依赖表面势 / pH-Dependent Surface Potential</h3>
+        <p class="text-gray-600 text-xs mb-3">
+          对于可变电荷表面（如氧化物）和具有边面可变电荷的黏土矿物，表面电荷和电势受溶液 pH 控制。
+          本模块采用 <strong>2-pK 表面络合模型（2-pK Surface Complexation Model）</strong>，结合 CEC 永久电荷，自洽求解表面电势 ψ₀。
+        </p>
 
-        <p class="font-medium text-gray-700 mb-1">8.1 EDL 力（双电层排斥力）：</p>
+        <p class="font-medium text-gray-700 text-xs mb-2">8.1 模型参数：</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-2 mb-3">
+          <div>
+            <p class="font-medium text-gray-800 text-xs">N<sub>s</sub> — 表面位点密度</p>
+            <p class="text-gray-600 text-xs mt-1">单位面积上可参与质子反应的表面羟基数量（μmol/m²）。典型值：氧化物 2–20 μmol/m²，黏土边面 0.5–5 μmol/m²。</p>
+          </div>
+          <div>
+            <p class="font-medium text-gray-800 text-xs">pK<sub>a1</sub> — 质子化常数</p>
+            <p class="text-gray-600 text-xs mt-1">反应 ≡SOH₂⁺ ⇌ ≡SOH + H⁺ 的平衡常数负对数。pK<sub>a1</sub> 越小，表面越容易质子化（低 pH 时带正电）。典型值：3–6。</p>
+          </div>
+          <div>
+            <p class="font-medium text-gray-800 text-xs">pK<sub>a2</sub> — 去质子化常数</p>
+            <p class="text-gray-600 text-xs mt-1">反应 ≡SOH ⇌ ≡SO⁻ + H⁺ 的平衡常数负对数。pK<sub>a2</sub> 越小，表面越容易去质子化（高 pH 时带负电）。典型值：7–11。</p>
+          </div>
+        </div>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">8.2 表面反应方程：</p>
+        <div class="bg-gray-50 rounded p-3 mb-2">
+          <FormulaDisplay latex="\equiv\!\text{SOH}_2^+ \;\rightleftharpoons\; \equiv\!\text{SOH} + \text{H}^+_s \qquad K_{a1} = 10^{-\text{p}K_{a1}}" />
+        </div>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="\equiv\!\text{SOH} \;\rightleftharpoons\; \equiv\!\text{SO}^- + \text{H}^+_s \qquad K_{a2} = 10^{-\text{p}K_{a2}}" />
+        </div>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">8.3 表面质子浓度（Boltzmann 校正）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="[\text{H}^+]_s = 10^{-\text{pH}} \cdot \exp\!\left(-\frac{F\psi_0}{RT}\right)" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">表面电势 ψ₀ 影响质子在表面的局部浓度：负电势吸引质子，使表面 pH 低于体相 pH。</p>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">8.4 永久电荷密度（CEC）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="\sigma_{\text{perm}} = -\frac{F \cdot \text{CEC} \times 0.01}{S \times 1000} \quad (\text{C/m}^2)" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">黏土矿物的永久结构负电荷（由同晶替代产生）。CEC 单位 cmol/kg，S 单位 m²/g。对于纯氧化物表面，设 CEC = 0 即可。</p>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">8.5 pH 依赖电荷密度（2-pK 模型）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="\sigma_{\text{pH}} = F \cdot N_s \times 10^{-6} \cdot \frac{[\text{H}^+]_s / K_{a1} \;-\; K_{a2} / [\text{H}^+]_s}{1 \;+\; [\text{H}^+]_s / K_{a1} \;+\; K_{a2} / [\text{H}^+]_s} \quad (\text{C/m}^2)" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">低 pH 时质子化位点 ≡SOH₂⁺ 占主导，σ<sub>pH</sub> > 0（正电荷）；高 pH 时去质子化位点 ≡SO⁻ 占主导，σ<sub>pH</sub> < 0（负电荷）。</p>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">8.6 自洽求解方程：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="\sigma_{\text{perm}} + \sigma_{\text{pH}}(\psi_0, \text{pH}) = \sigma_{\text{Gouy}}(\psi_0)" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">
+          左边为总表面电荷（永久 + pH 依赖），右边为 Gouy-Chapman 扩散层电荷（Grahame 方程）。
+          通过 Newton-Raphson 法迭代求解 ψ₀，使得表面电荷与扩散层电荷自洽平衡。
+          求得 ψ₀ 后，其余计算（中间面势、各项作用力等）与常规 DLVO 管线完全相同。
+        </p>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">8.7 零净质子电荷点（PZNPC）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-2">
+          <FormulaDisplay latex="\text{pH}_{\text{PZNPC}} = \frac{\text{p}K_{a1} + \text{p}K_{a2}}{2}" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">当 pH = PZNPC 时，σ<sub>pH</sub> ≈ 0（纯 2-pK 部分）。对于黏土矿物，总零电荷点还受 CEC 永久电荷影响。</p>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">8.8 适用体系：</p>
+        <ul class="text-gray-600 text-xs space-y-1 ml-3 list-disc list-inside mb-3">
+          <li><strong>黏土矿物</strong>（蒙脱石、高岭石、伊利石等）：永久负电荷（CEC > 0）+ pH 依赖边面电荷。ψ₀ 通常为负值，随 pH 升高变得更负。</li>
+          <li><strong>氧化物</strong>（SiO₂、Al₂O₃、TiO₂、Fe₂O₃ 等）：纯 pH 依赖电荷，设 CEC = 0。ψ₀ 可正可负，取决于 pH 与 PZNPC 的关系。</li>
+          <li><strong>氢氧化物</strong>（Fe(OH)₃、Al(OH)₃ 等）：类似氧化物，但 pK 值不同，PZNPC 偏碱性。</li>
+        </ul>
+      </section>
+
+      <!-- 9. Forces -->
+      <section>
+        <h3 class="font-semibold text-gray-800 border-b pb-1 mb-3">9. 各项作用力 / Interaction Forces</h3>
+
+        <p class="font-medium text-gray-700 mb-1">9.1 EDL 力（双电层排斥力）：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
           <FormulaDisplay latex="P_{\text{EDL}} = 2RTc_{\text{SI}}\left[\cosh\!\left(\frac{ZF\psi_{mid}}{RT}\right)-1\right]\;\text{(Pa)}" />
         </div>
         <p class="text-gray-600 text-xs mb-3">两板间重叠双电层产生的渗透排斥压。c_SI 为 mol/m³，结果直接输出 Pa。</p>
 
-        <p class="font-medium text-gray-700 mb-1">8.2 van der Waals 力（范德华引力）：</p>
+        <p class="font-medium text-gray-700 mb-1">9.2 van der Waals 力（范德华引力）：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
           <FormulaDisplay latex="P_{\text{vdW}} = -\frac{A}{6\pi d^3}\;\text{(Pa)}" />
         </div>
         <p class="text-gray-600 text-xs mb-3">平板间 Hamaker 均匀介质近似下的 van der Waals 吸引力。A 为 Hamaker 常数 (J)，d 为板间距 (m)。</p>
 
-        <p class="font-medium text-gray-700 mb-1">8.3 水化力（短程排斥）：</p>
+        <p class="font-medium text-gray-700 mb-1">9.3 水化力（短程排斥）：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
           <FormulaDisplay latex="P_{\text{hy}} = 3.374\times 10^9 \cdot \exp(-5.76\,d_{\text{nm}})\;\text{(Pa)}" />
         </div>
         <p class="text-gray-600 text-xs mb-3">短程指数衰减排斥力，d_nm 为距离 (nm)，特征衰减长度约 0.174 nm。本工具的独有特色。</p>
 
-        <p class="font-medium text-gray-700 mb-1">8.4 DLVO 合力：</p>
+        <p class="font-medium text-gray-700 mb-1">9.4 DLVO 合力：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
           <FormulaDisplay latex="P_{\text{DLVO}} = P_{\text{EDL}} + P_{\text{vdW}}" />
         </div>
 
-        <p class="font-medium text-gray-700 mb-1">8.5 净力（含水化力）：</p>
+        <p class="font-medium text-gray-700 mb-1">9.5 净力（含水化力）：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
           <FormulaDisplay latex="P_{\text{net}} = P_{\text{EDL}} + P_{\text{vdW}} + P_{\text{hy}}" />
         </div>
@@ -251,6 +325,31 @@ function toggle() { showTheory.value = !showTheory.value }
             Pashley, R.M. (1981).
             <em>DLVO and hydration forces between mica surfaces in Li⁺, Na⁺, K⁺, and Cs⁺ electrolyte solutions.</em>
             <strong>Journal of Colloid and Interface Science</strong>, 83(2), 531–546.
+          </li>
+          <li>
+            Stumm, W., Morgan, J.J. (1996).
+            <em>Aquatic Chemistry: Chemical Equilibria and Rates in Natural Waters</em> (3rd ed.).
+            Wiley. — 表面络合理论、2-pK 模型及表面酸碱反应的标准参考。
+          </li>
+          <li>
+            Davis, J.A., James, R.O., Leckie, J.O. (1978).
+            <em>Surface ionization and complexation at the oxide/water interface.</em>
+            <strong>Journal of Colloid and Interface Science</strong>, 63(3), 480–499. — 氧化物表面 2-pK 模型的奠基性工作。
+          </li>
+          <li>
+            Hiemstra, T., Van Riemsdijk, W.H. (1996).
+            <em>A surface structural approach to ion adsorption: The charge distribution (CD) model.</em>
+            <strong>Journal of Colloid and Interface Science</strong>, 179(2), 488–508.
+          </li>
+          <li>
+            Lyklema, J. (1995).
+            <em>Fundamentals of Interface and Colloid Science, Vol. II: Solid-Liquid Interfaces.</em>
+            Academic Press. — 表面电化学与双电层理论的系统论述。
+          </li>
+          <li>
+            Sposito, G. (2008).
+            <em>The Chemistry of Soils</em> (2nd ed.).
+            Oxford University Press. — 黏土矿物表面电荷（永久 + 可变）的经典教材。
           </li>
         </ol>
       </section>
