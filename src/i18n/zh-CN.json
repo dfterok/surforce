@@ -69,7 +69,16 @@
     "pHValues": "pH 值（逗号分隔）",
     "paramsTitle": "pH 模型参数（2-pK 表面络合）",
     "calculate": "pH 扫描计算",
-    "computing": "计算中..."
+    "computing": "计算中...",
+    "scmModel": "模型",
+    "modelDlm": "DLM（扩散层）",
+    "modelCcm": "CCM（常电容）",
+    "modelTlm": "TLM（三层）",
+    "C1": "内层电容 C₁ (F/m²)",
+    "C2": "外层电容 C₂ (F/m²)",
+    "logKPlus": "阳离子结合常数 log K₊",
+    "logKMinus": "阴离子结合常数 log K₋",
+    "scmAnalysis": "SCM 分析 — 物种分布与电荷"
   },
   "batch": {
     "title": "批量计算",

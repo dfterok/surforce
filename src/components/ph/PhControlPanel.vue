@@ -42,39 +42,10 @@ function runPhSweep() {
 </script>
 
 <template>
-  <section class="mt-8 border-t pt-6">
+  <section class="border border-gray-200 rounded-lg p-4 bg-white">
     <h2 class="text-lg font-semibold text-gray-800 mb-3">{{ t('ph.title') }}</h2>
 
-    <!-- Model params + pH values + calculate -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
-      <div>
-        <label class="text-xs text-gray-600">{{ t('ph.siteDensity') }}</label>
-        <input
-          v-model.number="phStore.siteDensity"
-          type="number"
-          step="0.1"
-          min="0"
-          class="w-full border rounded px-2 py-1.5 text-xs"
-        />
-      </div>
-      <div>
-        <label class="text-xs text-gray-600">{{ t('ph.pKa1') }}</label>
-        <input
-          v-model.number="phStore.pKa1"
-          type="number"
-          step="0.1"
-          class="w-full border rounded px-2 py-1.5 text-xs"
-        />
-      </div>
-      <div>
-        <label class="text-xs text-gray-600">{{ t('ph.pKa2') }}</label>
-        <input
-          v-model.number="phStore.pKa2"
-          type="number"
-          step="0.1"
-          class="w-full border rounded px-2 py-1.5 text-xs"
-        />
-      </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
       <div>
         <label class="text-xs text-gray-600">{{ t('ph.pHValues') }}</label>
         <input
@@ -93,7 +64,7 @@ function runPhSweep() {
           {{ phStore.computing ? t('ph.computing') : t('input.calculate') }}
         </button>
         <button
-          @click="phStore.clearResults()"
+          @click="phStore.results = []"
           class="shrink-0 py-2.5 px-4 border border-gray-300 text-gray-600 hover:bg-gray-100 text-sm rounded-lg transition-colors"
         >
           {{ t('input.reset') }}
@@ -101,7 +72,7 @@ function runPhSweep() {
       </div>
     </div>
 
-    <!-- Results (shown after calculation) -->
+    <!-- Force results -->
     <div class="mt-4">
       <PhResultTable />
     </div>

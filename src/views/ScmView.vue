@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import PhScmPanel from '../components/ph/PhScmPanel.vue'
 import PhControlPanel from '../components/ph/PhControlPanel.vue'
 
 const { t } = useI18n()
@@ -10,7 +11,10 @@ const { t } = useI18n()
     <h1 class="text-2xl font-bold text-gray-800 mb-1">{{ t('scm.title') }}</h1>
     <p class="text-gray-500 text-sm mb-6">{{ t('scm.subtitle') }}</p>
 
-    <!-- pH Sweep Section -->
+    <!-- SCM Speciation & Charge Analysis -->
+    <PhScmPanel />
+
+    <!-- pH–Force Calculation -->
     <PhControlPanel />
   </div>
 </template>

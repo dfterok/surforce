@@ -78,6 +78,13 @@ export interface InputParameters {
   Ns?: number       // Surface site density, μmol/m²
   pKa1?: number     // First dissociation constant (≡SOH₂⁺ → ≡SOH + H⁺)
   pKa2?: number     // Second dissociation constant (≡SOH → ≡SO⁻ + H⁺)
+
+  // SCM model parameters
+  scmModel?: ScmModel  // Surface complexation model type
+  C1?: number          // Stern/inner capacitance, F/m² (CCM, TLM)
+  C2?: number          // Outer capacitance, F/m² (TLM)
+  logKPlus?: number    // Cation binding constant log K₊ (TLM)
+  logKMinus?: number   // Anion binding constant log K₋ (TLM)
 }
 
 // Complete single-point calculation result
@@ -116,6 +123,38 @@ export interface BatchRow {
 export interface PhSweepRow {
   pH: number
   result: CalculationResult
+}
+
+// SCM model type
+export enum ScmModel {
+  /** Diffuse Layer Model (default, current 2-pK + CEC) */
+  DLM = 'dlm',
+  /** Constant Capacitance Model */
+  CCM = 'ccm',
+  /** Triple Layer Model */
+  TLM = 'tlm',
+}
+
+// Surface speciation fractions (2-pK model)
+export interface SpeciationData {
+  f_SOH2: number   // fraction of ≡SOH₂⁺
+  f_SOH: number    // fraction of ≡SOH
+  f_SONeg: number  // fraction of ≡SO⁻
+}
+
+// Charge components decomposition
+export interface ChargeComponents {
+  sigma_perm: number   // permanent charge from CEC, C/m²
+  sigma_pH: number     // pH-dependent charge from 2-pK, C/m²
+  sigma_total: number  // total surface charge, C/m²
+}
+
+// SCM sweep row (speciation + charge + potential)
+export interface ScmSweepRow {
+  pH: number
+  psi0: number
+  speciation: SpeciationData
+  charge: ChargeComponents
 }
 
 // Solver options

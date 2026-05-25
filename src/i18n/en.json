@@ -69,7 +69,16 @@
     "pHValues": "pH values (comma-separated)",
     "paramsTitle": "pH Model Parameters (2-pK Surface Complexation)",
     "calculate": "pH Sweep",
-    "computing": "Computing..."
+    "computing": "Computing...",
+    "scmModel": "Model",
+    "modelDlm": "DLM (Diffuse Layer)",
+    "modelCcm": "CCM (Constant Capacitance)",
+    "modelTlm": "TLM (Triple Layer)",
+    "C1": "Inner capacitance C₁ (F/m²)",
+    "C2": "Outer capacitance C₂ (F/m²)",
+    "logKPlus": "Cation binding const. log K₊",
+    "logKMinus": "Anion binding const. log K₋",
+    "scmAnalysis": "SCM Analysis — Speciation & Charge"
   },
   "batch": {
     "title": "Batch Calculation",

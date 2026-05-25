@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
+import { scmSweep, phRange } from '../engine/scm-sweep'
 import { phSweep } from '../engine/ph-sweep'
-import type { InputParameters, PhSweepRow } from '../engine/types'
+import type { InputParameters, PhSweepRow, ScmSweepRow, ScmModel } from '../engine/types'
 
 const STORAGE_KEY = 'surforce-ph'
 
@@ -15,15 +16,27 @@ function parseNumberList(text: string): number[] {
 }
 
 export const usePhStore = defineStore('ph', () => {
+  // Surface chemistry parameters
   const siteDensity = ref(10)     // Ns, μmol/m²
   const pKa1 = ref(4.0)
   const pKa2 = ref(8.0)
   const pHText = ref('3, 5, 7, 9, 11')
+  const scmModel = ref<ScmModel>('dlm')
+
+  // CCM / TLM parameters
+  const C1 = ref(1.0)            // F/m²
+  const C2 = ref(0.2)            // F/m²
+  const logKPlus = ref(-1.0)     // cation binding constant
+  const logKMinus = ref(-5.0)    // anion binding constant
 
   const pHValues = computed(() => parseNumberList(pHText.value))
 
+  // pH-force results (from pipeline)
   const results = ref<PhSweepRow[]>([])
   const computing = ref(false)
+
+  // SCM results (speciation + charge curves)
+  const scmResults = ref<ScmSweepRow[]>([])
 
   function runPhSweep(baseParams: InputParameters) {
     if (pHValues.value.length === 0) return
@@ -31,12 +44,28 @@ export const usePhStore = defineStore('ph', () => {
     try {
       const params: InputParameters = {
         ...baseParams,
-        calcMode: 'ph' as any,
+        calcMode: 'equation',
         Ns: siteDensity.value,
         pKa1: pKa1.value,
         pKa2: pKa2.value,
       }
       results.value = phSweep(params, pHValues.value)
+
+      // Also run SCM sweep for speciation/charge curves (dense pH range)
+      const continuousPH = phRange(2, 12, 200)
+      const scmParams: InputParameters = {
+        ...baseParams,
+        calcMode: 'equation',
+        scmModel: scmModel.value,
+        Ns: siteDensity.value,
+        pKa1: pKa1.value,
+        pKa2: pKa2.value,
+        C1: C1.value,
+        C2: C2.value,
+        logKPlus: logKPlus.value,
+        logKMinus: logKMinus.value,
+      }
+      scmResults.value = scmSweep(scmParams, continuousPH)
     } finally {
       computing.value = false
     }
@@ -44,6 +73,7 @@ export const usePhStore = defineStore('ph', () => {
 
   function clearResults() {
     results.value = []
+    scmResults.value = []
   }
 
   function saveToStorage() {
@@ -52,6 +82,11 @@ export const usePhStore = defineStore('ph', () => {
       pKa1: pKa1.value,
       pKa2: pKa2.value,
       pHText: pHText.value,
+      scmModel: scmModel.value,
+      C1: C1.value,
+      C2: C2.value,
+      logKPlus: logKPlus.value,
+      logKMinus: logKMinus.value,
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   }
@@ -65,14 +100,20 @@ export const usePhStore = defineStore('ph', () => {
       if (data.pKa1 != null) pKa1.value = data.pKa1
       if (data.pKa2 != null) pKa2.value = data.pKa2
       if (data.pHText) pHText.value = data.pHText
+      if (data.scmModel) scmModel.value = data.scmModel
+      if (data.C1 != null) C1.value = data.C1
+      if (data.C2 != null) C2.value = data.C2
+      if (data.logKPlus != null) logKPlus.value = data.logKPlus
+      if (data.logKMinus != null) logKMinus.value = data.logKMinus
     } catch { /* ignore corrupt data */ }
   }
 
-  watch([siteDensity, pKa1, pKa2, pHText], saveToStorage)
+  watch([siteDensity, pKa1, pKa2, pHText, scmModel, C1, C2, logKPlus, logKMinus], saveToStorage)
 
   return {
     siteDensity, pKa1, pKa2, pHText, pHValues,
-    results, computing,
+    scmModel, C1, C2, logKPlus, logKMinus,
+    results, scmResults, computing,
     runPhSweep, clearResults, loadFromStorage,
   }
 })

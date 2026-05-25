@@ -9,7 +9,7 @@
 
 import { solve } from './math-utils'
 import { chargeDensity } from './charge-density'
-import type { ElectrolyteType } from './types'
+import type { ElectrolyteType, SpeciationData, ChargeComponents } from './types'
 
 /**
  * Permanent charge density from CEC (always negative for clays).
@@ -97,4 +97,64 @@ export function phSurfacePotential(
   }
 
   return solve(fSafe, -0.1, { domain: [-1.5, 0.5], maxIter: 200 })
+}
+
+/**
+ * Surface speciation fractions from 2-pK model.
+ *
+ * Returns the fraction of each surface species:
+ *   f_SOH2  = [≡SOH₂⁺] / Ns
+ *   f_SOH   = [≡SOH] / Ns
+ *   f_SONeg = [≡SO⁻] / Ns
+ *
+ * These sum to 1.
+ */
+export function surfaceSpeciation(
+  psi0: number,
+  pH: number,
+  Ns: number,
+  pKa1: number,
+  pKa2: number,
+  R: number,
+  T: number,
+  F: number,
+): SpeciationData {
+  const Ka1 = Math.pow(10, -pKa1)
+  const Ka2 = Math.pow(10, -pKa2)
+  const H_bulk = Math.pow(10, -pH)
+  const H_surf = H_bulk * Math.exp(-F * psi0 / (R * T))
+
+  const ratio1 = H_surf / Ka1
+  const ratio2 = Ka2 / H_surf
+  const denom = 1 + ratio1 + ratio2
+
+  return {
+    f_SOH2: ratio1 / denom,
+    f_SOH: 1 / denom,
+    f_SONeg: ratio2 / denom,
+  }
+}
+
+/**
+ * Charge components decomposition: permanent + pH-dependent.
+ */
+export function chargeComponents(
+  psi0: number,
+  pH: number,
+  CEC: number,
+  S: number,
+  Ns: number,
+  pKa1: number,
+  pKa2: number,
+  R: number,
+  T: number,
+  F: number,
+): ChargeComponents {
+  const sigma_perm = sigmaPermanent(CEC, S, F)
+  const sigma_pH = phChargeDensity(psi0, pH, Ns, pKa1, pKa2, R, T, F)
+  return {
+    sigma_perm,
+    sigma_pH,
+    sigma_total: sigma_perm + sigma_pH,
+  }
 }
