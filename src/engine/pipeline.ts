@@ -6,7 +6,6 @@
  * The pipeline converts from UI units (c: mol/L, d: nm) to SI.
  */
 
-import { kappa } from './kappa'
 import { surfPotential } from './surface-potential'
 import { phSurfacePotential } from './ph-surface-potential'
 import { midPotential } from './mid-potential'
@@ -20,14 +19,39 @@ import { forceDlvo } from './forces/dlvo'
 import { forceNet } from './forces/net'
 import type { InputParameters, CalculationResult } from './types'
 
+/**
+ * Debye parameter κ (m⁻¹), correct for all electrolyte types.
+ *
+ *   1:1: κ² = 2F²Z²c / (εRT)     (Z = gamma coefficient)
+ *   1:2: κ² = 6F²c  / (εRT)       (ionic strength: 2c·1² + c·2² = 6c)
+ *   2:1: κ² = 6F²c  / (εRT)       (ionic strength: c·2² + 2c·1² = 6c)
+ *
+ * c in mol/m³, ε in F/m → result in m⁻¹
+ */
+function debyeKappa(
+  F: number,
+  Z: number,
+  cSI: number,
+  epsilon: number,
+  R: number,
+  T: number,
+  elect: number,
+): number {
+  if (elect === 11) {
+    return Math.sqrt(2 * F * F * Z * Z * cSI / epsilon / R / T)
+  }
+  // 1:2 and 2:1: κ² = 6F²c/(εRT)
+  return Math.sqrt(6 * F * F * cSI / epsilon / R / T)
+}
+
 export function calculate(params: InputParameters): CalculationResult {
   const { R, T, F, CEC, S, epsilon, A, Z, c, d, psi0_manual, elect, calcMode } = params
 
   // c is in mol/L from UI; convert to mol/m³ for SI
   const cSI = c * 1000
 
-  // Step 1: Debye parameter (SI: m⁻¹)
-  const k = kappa(F, Z, cSI, epsilon, R, T)
+  // Step 1: Debye parameter (SI: m⁻¹), correct for electrolyte type
+  const k = debyeKappa(F, Z, cSI, epsilon, R, T, elect)
 
   // Step 2: Surface potential
   let psi0: number
@@ -42,8 +66,8 @@ export function calculate(params: InputParameters): CalculationResult {
     psi0 = psi0_manual
   }
 
-  // Step 3: Midplane potential
-  const psimid = midPotential(Z, F, R, T, k, psi0, d)
+  // Step 3: Midplane potential (uses electrolyte-specific PB equation)
+  const psimid = midPotential(Z, F, R, T, k, psi0, d, elect, c)
 
   // Step 4: Potential at distance x
   const psix = xPotential(Z, F, R, T, epsilon, k, elect, psi0, c, d)
@@ -55,7 +79,7 @@ export function calculate(params: InputParameters): CalculationResult {
   const sigma = chargeDensity(R, T, F, Z, elect, psi0, c, epsilon)
 
   // Step 7: Forces (all output in Pa)
-  const pedl = forceEdl(R, T, c, Z, F, psimid)
+  const pedl = forceEdl(R, T, c, Z, F, psimid, elect)
   const pvdW = forceVdW(A, d)
   const phy = forceHydration(d)
 

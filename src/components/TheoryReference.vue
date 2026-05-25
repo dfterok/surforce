@@ -67,8 +67,8 @@ function toggle() { showTheory.value = !showTheory.value }
             <p class="text-gray-600 text-xs mt-1 mb-2">表示溶液中阳离子与阴离子的数目比。不同类型对应不同的 Poisson-Boltzmann 方程解析解：</p>
             <ul class="text-gray-600 text-xs space-y-1 ml-3 list-disc list-inside">
               <li><strong>1:1</strong> — 对称电解质（如 NaCl, KCl）：正负离子均为一价，Poisson-Boltzmann 方程有最简单的解析形式，使用 tanh/artanh 函数。</li>
-              <li><strong>1:2</strong> — 非对称电解质（如 CaCl₂, MgCl₂）：1 个二价阳离子、2 个一价阴离子。二价阳离子对表面势有更强的屏蔽效应，相同浓度下 κ 更大。</li>
-              <li><strong>2:1</strong> — 非对称电解质（如 Na₂SO₄, K₂CO₃）：2 个一价阳离子、1 个二价阴离子。双电层结构不对称，表面势方程需额外处理二价阴离子的贡献。</li>
+              <li><strong>1:2</strong> — 非对称电解质（如 Na₂SO₄, K₂CO₃）：2 个一价阳离子、1 个二价阴离子。双电层结构不对称，表面势方程需额外处理二价阴离子的贡献。</li>
+              <li><strong>2:1</strong> — 非对称电解质（如 CaCl₂, MgCl₂）：1 个二价阳离子、2 个一价阴离子。二价阳离子对表面势有更强的屏蔽效应，相同浓度下 κ 更大。</li>
             </ul>
           </div>
           <div>
@@ -106,14 +106,14 @@ function toggle() { showTheory.value = !showTheory.value }
           <FormulaDisplay latex="\psi_0 = -\frac{2RT}{ZF}\ln\!\left(\frac{1-a}{1+a}\right)" />
         </div>
 
-        <p class="font-medium text-gray-700 text-xs mb-1">1:2 电解质（如 CaCl₂, MgCl₂）：</p>
+        <p class="font-medium text-gray-700 text-xs mb-1">1:2 电解质（如 Na₂SO₄, K₂CO₃）：</p>
         <div class="bg-gray-50 rounded p-3 mb-2">
-          <FormulaDisplay latex="\psi_0 = -\frac{RT}{F}\ln\!\left(\frac{(e^{2g}+1)^2}{e^{4g}-4e^{2g}+1}\right)" />
+          <FormulaDisplay latex="\psi_0 = -\frac{RT}{F}\ln\!\left(\frac{b^2+4b+1}{b^2-2b+1}\right)" />
         </div>
 
-        <p class="font-medium text-gray-700 text-xs mb-1">2:1 电解质（如 Na₂SO₄, K₂CO₃）：</p>
+        <p class="font-medium text-gray-700 text-xs mb-1">2:1 电解质（如 CaCl₂, MgCl₂）：</p>
         <div class="bg-gray-50 rounded p-3 mb-2">
-          <FormulaDisplay latex="\psi_0 = -\frac{RT}{ZF}\ln\!\left(\frac{b^2+4b+1}{b^2-2b+1}\right)" />
+          <FormulaDisplay latex="\psi_0 = -\frac{RT}{F}\ln\!\left(\frac{(e^{2g}+1)^2}{e^{4g}-4e^{2g}+1}\right)" />
         </div>
       </section>
 
@@ -135,14 +135,14 @@ function toggle() { showTheory.value = !showTheory.value }
           <FormulaDisplay latex="\psi(x) = \frac{4RT}{ZF}\operatorname{artanh}\!\left[\tanh\!\left(\frac{ZF\psi_0}{4RT}\right)\cdot e^{-\kappa x}\right]" />
         </div>
 
-        <p class="font-medium text-gray-700 text-xs mb-1">1:2 电解质（如 CaCl₂）：</p>
-        <div class="bg-gray-50 rounded p-3 mb-2">
-          <FormulaDisplay latex="\psi(x) = \frac{RT}{F}\ln\!\left(\frac{3}{2}\tanh^2\!\left(\frac{\kappa x}{2}+i\right)-\frac{1}{2}\right)" />
-        </div>
-
-        <p class="font-medium text-gray-700 text-xs mb-1">2:1 电解质（如 Na₂SO₄）：</p>
+        <p class="font-medium text-gray-700 text-xs mb-1">1:2 电解质（如 Na₂SO₄）：</p>
         <div class="bg-gray-50 rounded p-3 mb-2">
           <FormulaDisplay latex="\psi(x) = -\frac{RT}{F}\ln\!\left(1+\frac{6\,i\,e^{\kappa x}}{(i\,e^{\kappa x}-1)^2}\right)" />
+        </div>
+
+        <p class="font-medium text-gray-700 text-xs mb-1">2:1 电解质（如 CaCl₂）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-2">
+          <FormulaDisplay latex="\psi(x) = \frac{RT}{F}\ln\!\left(\frac{3}{2}\tanh^2\!\left(\frac{\kappa x}{2}+i\right)-\frac{1}{2}\right)" />
         </div>
       </section>
 

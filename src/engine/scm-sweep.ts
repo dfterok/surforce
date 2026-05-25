@@ -19,9 +19,52 @@ function solvePsi0(pH: number, params: InputParameters): number {
   return phSurfacePotential(pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, Z, elect, c, epsilon)
 }
 
-export function scmSweep(params: InputParameters, pHValues: number[]): ScmSweepRow[] {
-  const { R, T, F, CEC, S, Ns, pKa1, pKa2 } = params
+/**
+ * TLM sweep with warm-starting (continuation).
+ * Uses previous point's ψ_d and ψ₀ as initial guesses for the next pH.
+ */
+function tlmSweepWithContinuation(params: InputParameters, pHValues: number[]): ScmSweepRow[] {
+  const { R, T, F, CEC, S, Ns, pKa1, pKa2, Z, elect, c, epsilon, C1, C2, logKPlus, logKMinus } = params
+  const results: ScmSweepRow[] = []
 
+  let prevPsiD: number | undefined
+  let prevPsi0: number | undefined
+
+  for (const pH of pHValues) {
+    try {
+      const result = tlmSurfacePotential(
+        pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, Z, elect, c, epsilon,
+        C1!, C2!, logKPlus!, logKMinus!,
+        { initialPsiD: prevPsiD, initialPsi0: prevPsi0 },
+      )
+      if (!isFinite(result.psi0)) continue
+
+      prevPsiD = result.psi_d
+      prevPsi0 = result.psi0
+
+      results.push({
+        pH,
+        psi0: result.psi0,
+        speciation: surfaceSpeciation(result.psi0, pH, Ns!, pKa1!, pKa2!, R, T, F),
+        charge: chargeComponents(result.psi0, pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F),
+      })
+    } catch {
+      // skip failed pH points
+    }
+  }
+  return results
+}
+
+export function scmSweep(params: InputParameters, pHValues: number[]): ScmSweepRow[] {
+  const model: ScmModel = params.scmModel ?? 'dlm'
+
+  // TLM uses continuation for numerical stability
+  if (model === 'tlm') {
+    return tlmSweepWithContinuation(params, pHValues)
+  }
+
+  // DLM and CCM: standard sweep
+  const { R, T, F, CEC, S, Ns, pKa1, pKa2 } = params
   const results: ScmSweepRow[] = []
   for (const pH of pHValues) {
     try {

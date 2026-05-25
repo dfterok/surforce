@@ -57,7 +57,7 @@ export function surfPotential(
       1.0001,
       { domain: [1.00001, 100] },
     )
-    return -1 * R * T / Z / F * Number(log((b * b + 4 * b + 1) / (b * b - 2 * b + 1)))
+    return -1 * R * T / F * Number(log((b * b + 4 * b + 1) / (b * b - 2 * b + 1)))
 
   } else {
     // 2:1 electrolyte
