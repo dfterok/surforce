@@ -18,7 +18,7 @@ const needsDiffuse = computed(() => ph.scmModel !== 'ccm') // DLM, TLM
 const needsC1 = computed(() => ph.scmModel !== 'dlm')      // CCM, TLM
 const needsTlm = computed(() => ph.scmModel === 'tlm')     // TLM only
 
-const disOff = 'opacity-40 pointer-events-none'
+const disCls = (active: boolean) => active ? '' : 'opacity-40 pointer-events-none'
 
 function runScmAnalysis() {
   const ionGamma = ION_GAMMA[ph.ionType as keyof typeof ION_GAMMA]
@@ -94,7 +94,7 @@ function runScmAnalysis() {
         </div>
       </div>
       <!-- ε — DLM/TLM only (CCM: no diffuse layer) -->
-      <div :class="[disOff, { 'opacity-100 pointer-events-auto': needsDiffuse }]" class="flex items-center justify-between gap-2 transition-opacity">
+      <div :class="disCls(needsDiffuse)" class="flex items-center justify-between gap-2 transition-opacity">
         <label class="text-gray-600 shrink-0">{{ t('input.permittivity') }}</label>
         <div class="flex items-center gap-1">
           <SciNotationInput v-model:mantissa="ph.epsilonMantissa" v-model:exponent="ph.epsilonExponent" />
@@ -102,7 +102,7 @@ function runScmAnalysis() {
         </div>
       </div>
       <!-- c — DLM/TLM only -->
-      <div :class="[disOff, { 'opacity-100 pointer-events-auto': needsDiffuse }]" class="flex items-center justify-between gap-2 transition-opacity">
+      <div :class="disCls(needsDiffuse)" class="flex items-center justify-between gap-2 transition-opacity">
         <label class="text-gray-600 shrink-0">{{ t('input.concentration') }}</label>
         <div class="flex items-center gap-1">
           <SciNotationInput v-model:mantissa="ph.concMantissa" v-model:exponent="ph.concExponent" />
@@ -126,7 +126,7 @@ function runScmAnalysis() {
     </div>
 
     <!-- Ion & electrolyte — DLM/TLM only -->
-    <div :class="[disOff, { 'opacity-100 pointer-events-auto': needsDiffuse }]" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm mb-3 pt-2 border-t border-gray-100 transition-opacity">
+    <div :class="disCls(needsDiffuse)" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm mb-3 pt-2 border-t border-gray-100 transition-opacity">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="text-gray-600">{{ t('input.ionType') }}</span>
         <label v-for="ion in ['Li', 'Na', 'K', 'Cs']" :key="ion" class="flex items-center gap-1">
@@ -141,11 +141,11 @@ function runScmAnalysis() {
           1:1
         </label>
         <label class="flex items-center gap-1">
-          <input type="radio" v-model="ph.electrolyteType" :value="21" />
+          <input type="radio" v-model="ph.electrolyteType" :value="12" />
           1:2
         </label>
         <label class="flex items-center gap-1">
-          <input type="radio" v-model="ph.electrolyteType" :value="12" />
+          <input type="radio" v-model="ph.electrolyteType" :value="21" />
           2:1
         </label>
       </div>
@@ -177,7 +177,7 @@ function runScmAnalysis() {
         <input v-model.number="ph.pKa2" type="number" step="0.1"
           class="w-full border rounded px-2 py-1.5 text-xs" />
       </div>
-      <div :class="[disOff, { 'opacity-100 pointer-events-auto': needsC1 }]" class="flex-1 transition-opacity">
+      <div :class="disCls(needsC1)" class="flex-1 transition-opacity">
         <label class="text-xs text-gray-600">{{ t('ph.C1') }}</label>
         <input v-model.number="ph.C1" type="number" step="0.1" min="0.01"
           class="w-full border rounded px-2 py-1.5 text-xs" />
@@ -192,17 +192,17 @@ function runScmAnalysis() {
 
     <!-- Row 2: C2, logK+, logK- + Reset button -->
     <div class="flex items-end gap-3 mt-3">
-      <div :class="[disOff, { 'opacity-100 pointer-events-auto': needsTlm }]" class="flex-1 transition-opacity">
+      <div :class="disCls(needsTlm)" class="flex-1 transition-opacity">
         <label class="text-xs text-gray-600">{{ t('ph.C2') }}</label>
         <input v-model.number="ph.C2" type="number" step="0.01" min="0.01"
           class="w-full border rounded px-2 py-1.5 text-xs" />
       </div>
-      <div :class="[disOff, { 'opacity-100 pointer-events-auto': needsTlm }]" class="flex-1 transition-opacity">
+      <div :class="disCls(needsTlm)" class="flex-1 transition-opacity">
         <label class="text-xs text-gray-600">{{ t('ph.logKPlus') }}</label>
         <input v-model.number="ph.logKPlus" type="number" step="0.1"
           class="w-full border rounded px-2 py-1.5 text-xs" />
       </div>
-      <div :class="[disOff, { 'opacity-100 pointer-events-auto': needsTlm }]" class="flex-1 transition-opacity">
+      <div :class="disCls(needsTlm)" class="flex-1 transition-opacity">
         <label class="text-xs text-gray-600">{{ t('ph.logKMinus') }}</label>
         <input v-model.number="ph.logKMinus" type="number" step="0.1"
           class="w-full border rounded px-2 py-1.5 text-xs" />

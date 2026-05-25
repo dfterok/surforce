@@ -133,11 +133,11 @@ function runPhSweep() {
           1:1
         </label>
         <label class="flex items-center gap-1">
-          <input type="radio" v-model="ph.electrolyteType" :value="21" />
+          <input type="radio" v-model="ph.electrolyteType" :value="12" />
           1:2
         </label>
         <label class="flex items-center gap-1">
-          <input type="radio" v-model="ph.electrolyteType" :value="12" />
+          <input type="radio" v-model="ph.electrolyteType" :value="21" />
           2:1
         </label>
       </div>
