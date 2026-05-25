@@ -34,6 +34,13 @@ function toggleLang() {
           >
             {{ t('nav.scm') }}
           </router-link>
+          <router-link
+            to="/fitting"
+            class="px-3 py-1.5 text-sm rounded-lg transition-colors"
+            :class="route.path === '/fitting' ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'"
+          >
+            {{ t('nav.fitting') }}
+          </router-link>
         </nav>
       </div>
       <button

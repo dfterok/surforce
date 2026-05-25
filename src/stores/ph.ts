@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { phSweep } from '../engine/ph-sweep'
 import { sciNotation } from '../engine/constants'
-import type { InputParameters, PhSweepRow, ScmSweepRow, ScmModel } from '../engine/types'
+import type { InputParameters, PhSweepRow, ScmSweepRow, ScmModel, ScmMode, CompetitiveIon, CompetitiveSweepRow } from '../engine/types'
 
 const STORAGE_KEY = 'surforce-ph'
 
@@ -58,6 +58,27 @@ export const usePhStore = defineStore('ph', () => {
   const C2 = ref(0.2)            // F/m²
   const logKPlus = ref(-1.0)     // cation binding constant
   const logKMinus = ref(-5.0)    // anion binding constant
+
+  // SCM analysis mode
+  const scmMode = ref<ScmMode>('protonation')
+  const competitiveIons = ref<CompetitiveIon[]>([])
+  const competitiveResults = ref<CompetitiveSweepRow[]>([])
+
+  function addIon() {
+    const id = 'ion_' + Date.now()
+    competitiveIons.value.push({
+      id,
+      name: 'M²⁺',
+      charge: 2,
+      logK: 0,
+      concMantissa: 1,
+      concExponent: -5,
+    })
+  }
+
+  function removeIon(id: string) {
+    competitiveIons.value = competitiveIons.value.filter(ion => ion.id !== id)
+  }
 
   const pHValues = computed(() => parseNumberList(pHText.value))
 
@@ -127,6 +148,8 @@ export const usePhStore = defineStore('ph', () => {
       solidConcExponent: solidConcExponent.value,
       adsorbateConcMantissa: adsorbateConcMantissa.value,
       adsorbateConcExponent: adsorbateConcExponent.value,
+      scmMode: scmMode.value,
+      competitiveIons: competitiveIons.value,
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   }
@@ -163,6 +186,8 @@ export const usePhStore = defineStore('ph', () => {
       if (data.solidConcExponent != null) solidConcExponent.value = data.solidConcExponent
       if (data.adsorbateConcMantissa != null) adsorbateConcMantissa.value = data.adsorbateConcMantissa
       if (data.adsorbateConcExponent != null) adsorbateConcExponent.value = data.adsorbateConcExponent
+      if (data.scmMode) scmMode.value = data.scmMode
+      if (data.competitiveIons) competitiveIons.value = data.competitiveIons
     } catch { /* ignore corrupt data */ }
   }
 
@@ -172,6 +197,7 @@ export const usePhStore = defineStore('ph', () => {
     concMantissa, concExponent, distance, ionType, electrolyteType,
     siteDensity, pKa1, pKa2, pHText, scmModel, C1, C2, logKPlus, logKMinus,
     solidConcMantissa, solidConcExponent, adsorbateConcMantissa, adsorbateConcExponent,
+    scmMode, competitiveIons,
   ], saveToStorage)
 
   return {
@@ -195,7 +221,9 @@ export const usePhStore = defineStore('ph', () => {
     solidConcentration, adsorbateConcentration,
     // Results
     results, scmResults, computing,
+    competitiveIons, competitiveResults, scmMode,
     // Actions
     runPhSweep, clearResults, loadFromStorage,
+    addIon, removeIon,
   }
 })

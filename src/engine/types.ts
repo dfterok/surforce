@@ -135,6 +135,31 @@ export enum ScmModel {
   TLM = 'tlm',
 }
 
+// SCM analysis mode
+export type ScmMode = 'protonation' | 'competitive'
+
+// A competing ion for adsorption calculations
+export interface CompetitiveIon {
+  id: string
+  name: string        // e.g. "Pb²⁺"
+  charge: number      // e.g. 2
+  logK: number        // surface complexation constant
+  concMantissa: number
+  concExponent: number
+}
+
+// Competitive adsorption sweep result row
+export interface CompetitiveSweepRow {
+  pH: number
+  psi0: number
+  /** % adsorbed for each ion id */
+  adsorbed: Record<string, number>
+  /** surface complex fraction for each ion id */
+  fractions: Record<string, number>
+  /** solution concentration (mol/L) for each ion id */
+  solution: Record<string, number>
+}
+
 // Surface speciation fractions (2-pK model)
 export interface SpeciationData {
   f_SOH2: number   // fraction of ≡SOH₂⁺
@@ -162,4 +187,49 @@ export interface SolverOptions {
   maxIter?: number
   tol?: number
   domain?: [number, number]  // [min, max] for bisection fallback
+}
+
+// ─── Parameter Fitting ───
+
+export type FittingDataType = 'adsorption' | 'surfaceCharge'
+
+export interface ExperimentalDataPoint {
+  pH: number
+  value: number
+}
+
+export interface FittableParam {
+  key: string
+  label: string
+  initialValue: number
+  lowerBound: number
+  upperBound: number
+  isFitted: boolean
+}
+
+export interface FittingConfig {
+  dataType: FittingDataType
+  model: ScmModel
+  mode: ScmMode
+  R: number; T: number; F: number; CEC: number; S: number
+  epsilon: number; c: number; Z: number; elect: number
+  ionType: string
+  C1?: number; C2?: number; logKPlus?: number; logKMinus?: number
+  ions: CompetitiveIon[]
+  solidConc: number
+  params: FittableParam[]
+  maxIterations: number
+  tolerance: number
+  restarts: number
+}
+
+export interface FittingResult {
+  bestParams: Record<string, number>
+  costValue: number
+  rSquared: number
+  rmse: number
+  iterations: number
+  converged: boolean
+  modelCurve: { pH: number; predicted: number }[]
+  experimentalPoints: { pH: number; observed: number }[]
 }

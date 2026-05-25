@@ -13,6 +13,11 @@ const router = createRouter({
       name: 'scm',
       component: () => import('../views/ScmView.vue'),
     },
+    {
+      path: '/fitting',
+      name: 'fitting',
+      component: () => import('../views/ScmFittingView.vue'),
+    },
   ],
 })
 

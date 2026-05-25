@@ -5,7 +5,8 @@
   },
   "nav": {
     "calculator": "DLVO Calculator",
-    "scm": "SCM Simulation"
+    "scm": "SCM Simulation",
+    "fitting": "SCM Fitting"
   },
   "scm": {
     "title": "Surface Complexation Modeling",
@@ -80,7 +81,14 @@
     "logKMinus": "Anion binding const. log K₋",
     "scmAnalysis": "SCM Analysis — Speciation & Charge",
     "solidConcentration": "Solid conc. Cs",
-    "adsorbateConcentration": "Adsorbate conc. C_ads"
+    "adsorbateConcentration": "Adsorbate conc. C_ads",
+    "analysisMode": "Analysis mode",
+    "modeProtonation": "Surface protonation",
+    "modeCompetitive": "Competitive adsorption",
+    "competitiveIons": "Competing ions",
+    "addIon": "Add ion",
+    "noIons": "No ions added — click '+ Add ion' to begin",
+    "ionName": "Ion"
   },
   "batch": {
     "title": "Batch Calculation",
@@ -107,5 +115,46 @@
     "vm": "V/m",
     "umolm2": "μmol/m²",
     "gl": "g/L"
+  },
+  "fitting": {
+    "title": "SCM Parameter Fitting",
+    "subtitle": "Fit model parameters to experimental titration data",
+    "dataType": "Data type",
+    "adsorption": "Adsorption edge",
+    "surfaceCharge": "Surface charge",
+    "dataImport": "Experimental Data",
+    "addRow": "Add row",
+    "importCsv": "Import CSV",
+    "importXlsx": "Import Excel",
+    "clearData": "Clear data",
+    "phColumn": "pH",
+    "valueColumn": "Value",
+    "noData": "No data — import a file or add rows manually",
+    "modelSelection": "Model & Parameters",
+    "fittableParams": "Fittable parameters",
+    "parameter": "Parameter",
+    "initialValue": "Initial",
+    "lowerBound": "Lower",
+    "upperBound": "Upper",
+    "fit": "Fit?",
+    "fixedParams": "Fixed Parameters",
+    "runFitting": "Run Fitting",
+    "computing": "Fitting in progress...",
+    "iteration": "Iteration",
+    "currentCost": "Current cost (SSR)",
+    "results": "Fitting Results",
+    "bestFit": "Best fit",
+    "rSquared": "R²",
+    "rmse": "RMSE",
+    "converged": "Converged",
+    "notConverged": "Not converged (try more iterations or restarts)",
+    "iterations": "Iterations",
+    "comparisonChart": "Experimental vs. Fitted Model",
+    "experimental": "Experimental",
+    "fittedModel": "Fitted model",
+    "fileParseError": "Could not parse file. Ensure columns are 'pH' and 'value'.",
+    "maxIterations": "Max iterations",
+    "tolerance": "Tolerance",
+    "restarts": "Restarts"
   }
 }

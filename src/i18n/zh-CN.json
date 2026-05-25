@@ -5,7 +5,8 @@
   },
   "nav": {
     "calculator": "DLVO 计算",
-    "scm": "SCM 模拟"
+    "scm": "SCM 模拟",
+    "fitting": "SCM 拟合"
   },
   "scm": {
     "title": "表面络合模拟",
@@ -80,7 +81,14 @@
     "logKMinus": "阴离子结合常数 log K₋",
     "scmAnalysis": "SCM 分析 — 物种分布与电荷",
     "solidConcentration": "固相浓度 Cs",
-    "adsorbateConcentration": "被吸附物浓度 C_ads"
+    "adsorbateConcentration": "被吸附物浓度 C_ads",
+    "analysisMode": "分析模式",
+    "modeProtonation": "表面质子化",
+    "modeCompetitive": "竞争吸附",
+    "competitiveIons": "竞争离子",
+    "addIon": "添加离子",
+    "noIons": "尚未添加离子 — 点击「+ 添加离子」开始",
+    "ionName": "离子"
   },
   "batch": {
     "title": "批量计算",
@@ -107,5 +115,46 @@
     "vm": "V/m",
     "umolm2": "μmol/m²",
     "gl": "g/L"
+  },
+  "fitting": {
+    "title": "SCM 参数拟合",
+    "subtitle": "拟合模型参数至实验滴定数据",
+    "dataType": "数据类型",
+    "adsorption": "吸附边",
+    "surfaceCharge": "表面电荷",
+    "dataImport": "实验数据",
+    "addRow": "添加行",
+    "importCsv": "导入 CSV",
+    "importXlsx": "导入 Excel",
+    "clearData": "清空数据",
+    "phColumn": "pH",
+    "valueColumn": "数值",
+    "noData": "暂无数据 — 请导入文件或手动添加数据行",
+    "modelSelection": "模型与参数",
+    "fittableParams": "可拟合参数",
+    "parameter": "参数",
+    "initialValue": "初始值",
+    "lowerBound": "下限",
+    "upperBound": "上限",
+    "fit": "拟合?",
+    "fixedParams": "固定参数",
+    "runFitting": "开始拟合",
+    "computing": "拟合中...",
+    "iteration": "迭代次数",
+    "currentCost": "当前残差 (SSR)",
+    "results": "拟合结果",
+    "bestFit": "最佳拟合值",
+    "rSquared": "R²",
+    "rmse": "RMSE",
+    "converged": "已收敛",
+    "notConverged": "未收敛（请增加迭代次数或重启次数）",
+    "iterations": "迭代次数",
+    "comparisonChart": "实验数据 vs. 拟合模型",
+    "experimental": "实验数据",
+    "fittedModel": "拟合模型",
+    "fileParseError": "无法解析文件，请确保列为 pH 和 value",
+    "maxIterations": "最大迭代",
+    "tolerance": "收敛容差",
+    "restarts": "重启次数"
   }
 }
