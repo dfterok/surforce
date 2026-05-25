@@ -93,6 +93,9 @@ function runScmAnalysis() {
           <span class="text-xs text-gray-400 shrink-0">{{ t('units.m2g') }}</span>
         </div>
       </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-gray-400 shrink-0 text-xs">CEC = 0（纯可变电荷表面）</span>
+      </div>
       <!-- ε — DLM/TLM only (CCM: no diffuse layer) -->
       <div :class="disCls(needsDiffuse)" class="flex items-center justify-between gap-2 transition-opacity">
         <label class="text-gray-600 shrink-0">{{ t('input.permittivity') }}</label>

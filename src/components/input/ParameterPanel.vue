@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParametersStore } from '../../stores/parameters'
 import SciNotationInput from './SciNotationInput.vue'
 
 const { t } = useI18n()
 const params = useParametersStore()
+
+const needsCEC = computed(() => params.calcMode !== 'manual')
+const disCls = (active: boolean) => active ? '' : 'opacity-40 pointer-events-none'
 </script>
 
 <template>
@@ -44,8 +48,8 @@ const params = useParametersStore()
         </div>
       </div>
 
-      <!-- CEC -->
-      <div class="flex items-center justify-between gap-2">
+      <!-- CEC — only used in equation/ph mode -->
+      <div :class="disCls(needsCEC)" class="flex items-center justify-between gap-2 transition-opacity">
         <label class="text-gray-600 shrink-0">{{ t('input.cec') }}</label>
         <div class="flex items-center gap-1">
           <input v-model.number="params.cec" type="number" step="any"
@@ -54,8 +58,8 @@ const params = useParametersStore()
         </div>
       </div>
 
-      <!-- S -->
-      <div class="flex items-center justify-between gap-2">
+      <!-- S — only used in equation/ph mode -->
+      <div :class="disCls(needsCEC)" class="flex items-center justify-between gap-2 transition-opacity">
         <label class="text-gray-600 shrink-0">{{ t('input.specificSurface') }}</label>
         <div class="flex items-center gap-1">
           <input v-model.number="params.specificSurface" type="number" step="any"
