@@ -16,6 +16,7 @@ export const useChartStore = defineStore('chart', () => {
   const enabledCurves = ref<Set<CurveType>>(new Set(['dlvo', 'net']))
   const xMin = ref(0.2) // nm
   const xMax = ref(100) // nm
+  const xLog = ref(true) // default log for distance axis
   const yAuto = ref(true)
   const yLog = ref(false) // default linear so negatives are visible
   const yMin = ref(0) // Pa
@@ -48,7 +49,7 @@ export const useChartStore = defineStore('chart', () => {
   }
 
   return {
-    enabledCurves, xMin, xMax, yAuto, yLog, yMin, yMax, nPoints, concentrations,
+    enabledCurves, xMin, xMax, xLog, yAuto, yLog, yMin, yMax, nPoints, concentrations,
     toggleCurve, setConcentrations, isCurveEnabled,
   }
 })

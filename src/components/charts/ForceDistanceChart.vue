@@ -102,13 +102,14 @@ function updateChart() {
 
 function getLayout(): Partial<Plotly.Layout> {
   const yType = chartStore.yLog ? 'log' : 'linear'
+  const xType = chartStore.xLog ? 'log' : 'linear'
   return {
     autosize: true,
     title: { text: 'Force–Distance Curve' },
     xaxis: {
       title: { text: 'Distance (nm)' },
-      type: 'log',
-      range: [Math.log10(chartStore.xMin), Math.log10(chartStore.xMax)],
+      type: xType,
+      ...(xType === 'log' ? { range: [Math.log10(chartStore.xMin), Math.log10(chartStore.xMax)] } : {}),
     },
     yaxis: {
       title: { text: yType === 'log' ? '|Force| (Pa, log)' : 'Force (Pa)' },
@@ -169,6 +170,7 @@ watch(
     concs: [...chartStore.concentrations],
     xMin: chartStore.xMin,
     xMax: chartStore.xMax,
+    xLog: chartStore.xLog,
     yAuto: chartStore.yAuto,
     yLog: chartStore.yLog,
     yMin: chartStore.yMin,

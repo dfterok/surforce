@@ -34,6 +34,12 @@ const chartStore = useChartStore()
     </div>
     <div class="col-span-2">
       <label class="flex items-center gap-2 text-xs text-gray-600">
+        <input v-model="chartStore.xLog" type="checkbox" />
+        Log x-axis
+      </label>
+    </div>
+    <div class="col-span-2">
+      <label class="flex items-center gap-2 text-xs text-gray-600">
         <input v-model="chartStore.yLog" type="checkbox" />
         Log y-axis (|value|)
       </label>
