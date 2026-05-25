@@ -62,6 +62,56 @@
 
 ---
 
+## SCM 模块
+
+### 表面络合模型（SCM）
+
+支持三种经典表面络合模型，基于 2-pK 质子化/去质子化反应：
+
+```
+≡SOH₂⁺ ⇌ ≡SOH + H⁺    Kₐ₁ = 10^(-pKₐ₁)
+≡SOH  ⇌ ≡SO⁻ + H⁺      Kₐ₂ = 10^(-pKₐ₂)
+```
+
+| 模型 | 全称 | 特点 |
+|------|------|------|
+| **DLM** | Diffuse Layer Model | 扩散层模型，最简单，表面电荷直接与扩散层平衡 |
+| **CCM** | Constant Capacitance Model | 常电容模型，引入内层电容 C₁ |
+| **TLM** | Triple Layer Model | 三层模型，引入内层 C₁ + 外层 C₂ 电容 + 阴/阳离子吸附 |
+
+#### 分析模式
+
+- **表面质子化**：物种分布图（≡SOH₂⁺/≡SOH/≡SO⁻ 分数 vs pH）+ 电荷-pH 曲线 + 表面电位-pH 曲线
+- **竞争吸附**：多金属离子竞争表面位点，输出吸附边（% adsorbed vs pH）
+  - 每种离子独立设置：名称、电荷、初始浓度(mol/L)、表面络合常数 log K
+  - 自动质量平衡计算
+  - 吸附边图表（多种离子叠加对比）
+
+#### SCM 参数
+
+| 参数 | 符号 | 单位 | 默认值 | 适用模型 |
+|------|------|------|--------|----------|
+| 表面位点密度 | Ns | μmol/m² | 10 | 全部 |
+| pKa₁ | pKa₁ | — | 4.0 | 全部 |
+| pKa₂ | pKa₂ | — | 8.0 | 全部 |
+| 内层电容 | C₁ | F/m² | 1.0 | CCM, TLM |
+| 外层电容 | C₂ | F/m² | 0.2 | TLM |
+| 阳离子结合常数 | log K₊ | — | -1.0 | TLM |
+| 阴离子结合常数 | log K₋ | — | -5.0 | TLM |
+| 固相浓度 | Cs | g/L | 10 | 竞争吸附 |
+
+### SCM 参数拟合
+
+通过实验数据反向拟合 SCM 模型参数：
+
+- **支持数据类型**：吸附边（pH vs % adsorbed）、表面电荷（pH vs σ_total）
+- **数据导入**：手动逐行输入、CSV 文件、Excel (.xlsx) 文件
+- **优化算法**：Nelder-Mead（下山单纯形），支持边界约束、多次随机重启
+- **可拟合参数**：pKa₁、pKa₂、Ns、C₁、C₂、log K₊、log K₋、各离子 log K_M
+- **输出**：最佳拟合参数、R²、RMSE、实验数据 vs 拟合模型对比图
+
+---
+
 ## 输入参数详解
 
 ### 物理常数
@@ -215,27 +265,39 @@ surforce/
 │   ├── engine/                  # 物理计算引擎（纯 TypeScript，无框架依赖）
 │   │   ├── types.ts             # 类型定义（枚举、接口）
 │   │   ├── constants.ts         # 物理常数 & 默认参数
-│   │   ├── math-utils.ts        # Newton-Raphson / 二分法数值求解器
+│   │   ├── math-utils.ts        # Newton-Raphson / Brent 数值求解器
+│   │   ├── nelder-mead.ts       # Nelder-Mead 优化器（参数拟合）
 │   │   ├── kappa.ts             # Debye 参数
 │   │   ├── surface-potential.ts # 表面势（3 种电解质分支）
+│   │   ├── ph-surface-potential.ts  # 2-pK 表面络合模型
+│   │   ├── ccm-surface-potential.ts # CCM 模型
+│   │   ├── tlm-surface-potential.ts # TLM 三层模型（嵌套 Newton + Brent）
+│   │   ├── charge-density.ts    # Grahame 方程
+│   │   ├── scm-sweep.ts         # SCM pH 扫描（含 TLM warm-start 延续）
+│   │   ├── competitive-adsorption.ts  # 多离子竞争吸附引擎
+│   │   ├── scm-fitting.ts       # SCM 参数拟合（cost function + runFitting）
 │   │   ├── mid-potential.ts     # 中间面势
 │   │   ├── x-potential.ts       # 距离 x 处势
-│   │   ├── charge-density.ts    # Grahame 方程
 │   │   ├── electric-field.ts    # 电场强度
 │   │   ├── pipeline.ts          # 单点计算编排
 │   │   ├── sweep.ts             # 距离扫描（曲线生成）
 │   │   ├── batch.ts             # 批量计算
 │   │   └── forces/              # 5 个力分量
-│   │       ├── edl.ts           # 双电层排斥力
-│   │       ├── vdw.ts           # van der Waals 吸引力
-│   │       ├── hydration.ts     # 水化排斥力
-│   │       ├── dlvo.ts          # DLVO 合力
-│   │       └── net.ts           # 净力
+│   │       ├── edl.ts, vdw.ts, hydration.ts, dlvo.ts, net.ts
 │   ├── stores/                  # Pinia 状态管理
+│   │   ├── parameters.ts        # DLVO 参数
+│   │   ├── ph.ts                # SCM 分析参数 + 结果
+│   │   └── fitting.ts           # 拟合参数 + 实验数据
 │   ├── components/              # UI 组件
+│   │   ├── ph/                  # SCM 分析组件
+│   │   ├── fitting/             # 参数拟合组件
+│   │   └── input/               # 通用输入组件
 │   ├── composables/             # Vue 组合式函数
 │   ├── i18n/                    # 国际化（中文 / 英文）
 │   └── views/                   # 页面视图
+│       ├── CalculatorView.vue   # DLVO 计算
+│       ├── ScmView.vue          # SCM 模拟
+│       └── ScmFittingView.vue   # SCM 拟合
 └── tests/
     └── validation/
         └── parity.test.ts       # SI 单位系统验证测试
