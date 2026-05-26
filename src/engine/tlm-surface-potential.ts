@@ -3,11 +3,24 @@
  *
  * Three planes: surface (0), inner Helmholtz (β), diffuse (d).
  *
- * Inner solve (Newton-Raphson): σ_perm + σ_pH(ψ₀) = C₁(ψ₀ − ψ_β)
- * Outer solve (Brent): σ₀ + σ_β(ads) + σ_d = 0 (electroneutrality)
+ * Reformulated as a single equation in ψ₀:
+ *
+ *   Given ψ₀:
+ *     σ₀ = σ_perm + σ_pH(ψ₀)
+ *     ψ_β = ψ₀ − σ₀/C₁
+ *     σ_β = electrolyte adsorption at β-plane
+ *     σ_d = −(σ₀ + σ_β)                    (electroneutrality)
+ *     ψ_d = ψ_β + (σ₀ + σ_β)/C₂            (capacitance relationship)
+ *
+ *   Residual: h(ψ₀) = chargeDensity(ψ_d) − σ_d = 0
+ *             (Gouy-Chapman consistency at the d-plane)
+ *
+ * This avoids the problematic nested Newton-in-Brent approach where
+ * the inner solver can jump to spurious roots, making the outer
+ * function non-smooth.
  */
 
-import { newtonRaphson, brent } from './math-utils'
+import { brent } from './math-utils'
 import { sigmaPermanent, phChargeDensity, surfaceSpeciation } from './ph-surface-potential'
 import { chargeDensity } from './charge-density'
 import type { ElectrolyteType } from './types'
@@ -37,11 +50,10 @@ function sigmaBeta(
   const spec = surfaceSpeciation(psi0, pH, Ns, pKa1, pKa2, R, T, F)
   const M_beta = c * Math.exp(-F * psi_beta / (R * T))
   const A_beta = c * Math.exp(F * psi_beta / (R * T))
-  return F * Ns * 1e-6 * (KPlus * M_beta * spec.f_SONeg - KMinus * A_beta * spec.f_SOH)
+  return F * Ns * 1e-6 * (KPlus * M_beta * spec.f_SONeg - KMinus * A_beta * spec.f_SOH2)
 }
 
 export interface TlmSolveOptions {
-  initialPsiD?: number
   initialPsi0?: number
 }
 
@@ -68,7 +80,6 @@ export function tlmSurfacePotential(
   const sigPerm = sigmaPermanent(CEC, S, F)
   const FRT = F / (R * T)
 
-  // Safe pH-dependent charge: handle overflow for extreme ψ₀
   function safePhCharge(psi0: number): number {
     const arg = -FRT * psi0
     if (Math.abs(arg) > 40) {
@@ -77,52 +88,42 @@ export function tlmSurfacePotential(
     return phChargeDensity(psi0, pH, Ns, pKa1, pKa2, R, T, F)
   }
 
-  // Inner solve (Newton-Raphson): fast convergence with good initial guess
-  function solveForPsi0(psi_d: number, psi0Guess?: number): { psi0: number; psi_beta: number } {
-    const sigma_d = chargeDensity(R, T, F, Z, elect, psi_d, c, epsilon)
-    const psi_beta = psi_d - sigma_d / C2
-
-    const g = (psi0: number): number => {
-      const sigPH = safePhCharge(psi0)
-      return (sigPerm + sigPH) - C1 * (psi0 - psi_beta)
-    }
-
-    const x0 = psi0Guess ?? psi_beta
-    const psi0 = newtonRaphson(g, x0, { maxIter: 100, tol: 1e-10 })
-    return { psi0, psi_beta }
-  }
-
-  // Safe σ_β: handle overflow for extreme ψ_β
   function safeSigmaBeta(psi_beta: number, psi0: number): number {
     const arg = FRT * Math.abs(psi_beta)
-    if (arg > 500) return 0 // Negligible adsorption at extreme potentials
+    if (arg > 500) return 0
     return sigmaBeta(psi_beta, c, Ns, pKa1, pKa2, psi0, pH, R, T, F, logKPlus, logKMinus)
   }
 
-  // Outer solve (Brent): robust, no derivative needed
-  const psi0Hint = opts.initialPsi0
-
-  const f = (psi_d: number): number => {
-    const { psi0, psi_beta } = solveForPsi0(psi_d, psi0Hint)
+  /**
+   * Compute the residual h(ψ₀) = chargeDensity(ψ_d(ψ₀)) − σ_d(ψ₀)
+   *
+   * This is a smooth function of ψ₀. When h = 0, the Gouy-Chapman
+   * equation at the d-plane is consistent with the capacitance
+   * relationships and electroneutrality.
+   */
+  function residual(psi0: number): number {
     const sigma0 = sigPerm + safePhCharge(psi0)
-    const sigma_beta_ads = safeSigmaBeta(psi_beta, psi0)
-    const sigma_d = chargeDensity(R, T, F, Z, elect, psi_d, c, epsilon)
-    const val = sigma0 + sigma_beta_ads + sigma_d
-    // Fallback: when inner solve produces NaN, guide Brent via diffuse charge
-    if (!isFinite(val)) return isFinite(sigma_d) ? sigma_d : (psi_d > 0 ? 1e10 : -1e10)
-    return val
+    const psi_beta = psi0 - sigma0 / C1
+    const sigma_beta = safeSigmaBeta(psi_beta, psi0)
+
+    const sigma_d = -(sigma0 + sigma_beta)
+    const psi_d = psi_beta + (sigma0 + sigma_beta) / C2
+
+    const sigma_d_gc = chargeDensity(R, T, F, Z, elect, psi_d, c, epsilon)
+
+    return sigma_d_gc - sigma_d
   }
 
-  // Narrow bracket around warm-start ψ_d to avoid jumping to different roots
-  let a = -0.5
-  let b = 0.5
-  if (opts.initialPsiD !== undefined) {
-    a = Math.max(-0.5, opts.initialPsiD - 0.15)
-    b = Math.min(0.5, opts.initialPsiD + 0.15)
-  }
+  // Solve for ψ₀ using Brent's method
+  // Bracket: [-1.0, 1.0] V covers all physically reasonable surface potentials
+  const psi0 = brent(residual, -1.0, 1.0, { maxIter: 200, tol: 1e-12 })
 
-  const psi_d = brent(f, a, b, { maxIter: 100, tol: 1e-10 })
-  const { psi0, psi_beta } = solveForPsi0(psi_d, psi0Hint)
+  // Recover all potentials
+  const sigma0 = sigPerm + safePhCharge(psi0)
+  const psi_beta = psi0 - sigma0 / C1
+  const sigma_beta = safeSigmaBeta(psi_beta, psi0)
+  const sigma_d = -(sigma0 + sigma_beta)
+  const psi_d = psi_beta + (sigma0 + sigma_beta) / C2
 
   return { psi0, psi_beta, psi_d }
 }

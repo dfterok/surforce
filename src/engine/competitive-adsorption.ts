@@ -18,7 +18,7 @@
 
 import { phSurfacePotential, surfaceSpeciation } from './ph-surface-potential'
 import { ccmSurfacePotential } from './ccm-surface-potential'
-import { tlmSurfacePotential, type TlmSolveOptions } from './tlm-surface-potential'
+import { tlmSurfacePotential } from './tlm-surface-potential'
 import { chargeDensity } from './charge-density'
 import type { InputParameters, CompetitiveIon, CompetitiveSweepRow, ScmModel } from './types'
 
@@ -36,7 +36,6 @@ function solveAdsorption(
   params: InputParameters,
   ions: CompetitiveIon[],
   solidConc: number, // g/L
-  tlmOpts: TlmSolveOptions = {},
 ): CompetitiveSweepRow | null {
   const { R, T, F, CEC, S, Ns, pKa1, pKa2, Z, elect, c, epsilon, scmModel, C1, C2, logKPlus, logKMinus } = params
   const model: ScmModel = scmModel ?? 'dlm'
@@ -47,10 +46,8 @@ function solveAdsorption(
     if (model === 'ccm') {
       psi0 = ccmSurfacePotential(pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, C1!)
     } else if (model === 'tlm') {
-      const result = tlmSurfacePotential(pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, Z, elect, c, epsilon, C1!, C2!, logKPlus!, logKMinus!, tlmOpts)
+      const result = tlmSurfacePotential(pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, Z, elect, c, epsilon, C1!, C2!, logKPlus!, logKMinus!)
       psi0 = result.psi0
-      tlmOpts.initialPsiD = result.psi_d
-      tlmOpts.initialPsi0 = result.psi0
     } else {
       psi0 = phSurfacePotential(pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, Z, elect, c, epsilon)
     }
@@ -112,11 +109,10 @@ export function competitiveSweep(
 ): CompetitiveSweepRow[] {
   if (ions.length === 0 || solidConc <= 0) return []
 
-  const tlmOpts: TlmSolveOptions = {}
   const results: CompetitiveSweepRow[] = []
   for (const pH of pHValues) {
     try {
-      const row = solveAdsorption(pH, params, ions, solidConc, tlmOpts)
+      const row = solveAdsorption(pH, params, ions, solidConc)
       if (row) results.push(row)
     } catch {
       // skip failed pH points

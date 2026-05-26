@@ -1,3 +1,5 @@
+[中文](./README.md) | [English](.)
+
 # Surforce — Colloidal Surface Properties & Particle Interaction Force Calculator
 
 **胶体表面性质与相互作用力计算系统**
