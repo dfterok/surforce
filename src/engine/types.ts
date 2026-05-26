@@ -212,6 +212,7 @@ export interface FittingConfig {
   R: number; T: number; F: number; CEC: number; S: number
   epsilon: number; c: number; Z: number; elect: number
   ionType: string
+  Ns?: number; pKa1?: number; pKa2?: number
   C1?: number; C2?: number; logKPlus?: number; logKMinus?: number
   ions: CompetitiveIon[]
   solidConc: number

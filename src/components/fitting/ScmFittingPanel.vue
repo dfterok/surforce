@@ -240,6 +240,36 @@ function runOrClear() {
       </div>
     </div>
 
+    <!-- CCM/TLM capacitance and binding constants -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 text-sm mb-3 pt-2 border-t border-gray-100">
+      <div :class="fit.disCls(fit.scmModel !== 'dlm')" class="flex items-center justify-between gap-1 transition-opacity">
+        <label class="text-gray-600 shrink-0">C₁</label>
+        <div class="flex items-center gap-1">
+          <input v-model.number="fit.C1" type="number" step="0.1" min="0.01"
+            class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
+          <span class="text-xs text-gray-400">F/m²</span>
+        </div>
+      </div>
+      <div :class="fit.disCls(fit.needsTlm)" class="flex items-center justify-between gap-1 transition-opacity">
+        <label class="text-gray-600 shrink-0">C₂</label>
+        <div class="flex items-center gap-1">
+          <input v-model.number="fit.C2" type="number" step="0.1" min="0.01"
+            class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
+          <span class="text-xs text-gray-400">F/m²</span>
+        </div>
+      </div>
+      <div :class="fit.disCls(fit.needsTlm)" class="flex items-center justify-between gap-1 transition-opacity">
+        <label class="text-gray-600 shrink-0">log K₊</label>
+        <input v-model.number="fit.logKPlus" type="number" step="0.5"
+          class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
+      </div>
+      <div :class="fit.disCls(fit.needsTlm)" class="flex items-center justify-between gap-1 transition-opacity">
+        <label class="text-gray-600 shrink-0">log K₋</label>
+        <input v-model.number="fit.logKMinus" type="number" step="0.5"
+          class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
+      </div>
+    </div>
+
     <!-- Competitive ions list — adsorption only -->
     <div v-if="fit.isAdsorption" class="mb-3 pt-2 border-t border-gray-100">
       <div class="flex items-center justify-between mb-2">

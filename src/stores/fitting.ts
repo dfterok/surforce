@@ -193,6 +193,7 @@ export const useFittingStore = defineStore('fitting', () => {
       epsilon: permittivity(), c: concentration(),
       Z: ionGamma, elect: electrolyteType.value as any,
       ionType: ionType.value,
+      Ns: siteDensity.value, pKa1: pKa1.value, pKa2: pKa2.value,
       C1: C1.value, C2: C2.value,
       logKPlus: logKPlus.value, logKMinus: logKMinus.value,
       ions, solidConc: solidConcentration(),
