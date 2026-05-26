@@ -13,37 +13,38 @@ function toggleLang() {
 
 <template>
   <header class="bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 flex items-center justify-between">
-      <div class="flex items-center gap-6 py-3">
-        <router-link to="/" class="shrink-0">
-          <h1 class="text-xl font-bold text-gray-800">Surforce</h1>
-          <p class="text-xs text-gray-500">{{ t('app.subtitle') }}</p>
-        </router-link>
-        <nav class="flex gap-1">
-          <router-link
-            to="/"
-            class="px-3 py-1.5 text-sm rounded-lg transition-colors"
-            :class="route.path === '/' ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'"
-          >
-            {{ t('nav.calculator') }}
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-center justify-between py-3">
+        <div class="flex items-center gap-4 sm:gap-6">
+          <router-link to="/" class="shrink-0">
+            <h1 class="text-lg sm:text-xl font-bold text-gray-800">Surforce</h1>
+            <p class="text-xs text-gray-500 hidden sm:block">{{ t('app.subtitle') }}</p>
           </router-link>
-          <router-link
-            to="/scm"
-            class="px-3 py-1.5 text-sm rounded-lg transition-colors"
-            :class="route.path === '/scm' ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'"
-          >
-            {{ t('nav.scm') }}
-          </router-link>
-          <router-link
-            to="/fitting"
-            class="px-3 py-1.5 text-sm rounded-lg transition-colors"
-            :class="route.path === '/fitting' ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'"
-          >
-            {{ t('nav.fitting') }}
-          </router-link>
-        </nav>
-      </div>
-      <div class="flex items-center gap-2">
+          <nav class="flex gap-1">
+            <router-link
+              to="/"
+              class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm rounded-lg transition-colors"
+              :class="route.path === '/' ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'"
+            >
+              {{ t('nav.calculator') }}
+            </router-link>
+            <router-link
+              to="/scm"
+              class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm rounded-lg transition-colors"
+              :class="route.path === '/scm' ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'"
+            >
+              {{ t('nav.scm') }}
+            </router-link>
+            <router-link
+              to="/fitting"
+              class="px-2 sm:px-3 py-1.5 text-xs sm:text-sm rounded-lg transition-colors"
+              :class="route.path === '/fitting' ? 'bg-blue-100 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-100'"
+            >
+              {{ t('nav.fitting') }}
+            </router-link>
+          </nav>
+        </div>
+        <div class="flex items-center gap-2">
         <a href="https://github.com/dfterok/surforce" target="_blank" rel="noopener noreferrer"
           class="p-1.5 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded transition-colors"
           title="GitHub">
@@ -57,6 +58,7 @@ function toggleLang() {
         >
           {{ locale === 'zh-CN' ? 'EN' : '中文' }}
         </button>
+      </div>
       </div>
     </div>
   </header>
