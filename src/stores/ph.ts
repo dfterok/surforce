@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { phSweep } from '../engine/ph-sweep'
-import { sciNotation } from '../engine/constants'
+import { DEFAULTS, sciNotation } from '../engine/constants'
 import type { InputParameters, PhSweepRow, ScmSweepRow, ScmModel, ScmMode, CompetitiveIon, CompetitiveSweepRow } from '../engine/types'
 
 const STORAGE_KEY = 'surforce-ph'
@@ -17,21 +17,21 @@ function parseNumberList(text: string): number[] {
 
 export const usePhStore = defineStore('ph', () => {
   // Physical constants
-  const gasConstant = ref(8.314)         // R, J/(K·mol)
-  const temperature = ref(298)           // T, K
-  const faradayConstant = ref(96485)     // F, C/mol
+  const gasConstant = ref(DEFAULTS.R)
+  const temperature = ref(DEFAULTS.T)
+  const faradayConstant = ref(DEFAULTS.F)
 
   // Surface / material properties
   const cec = ref(0)                     // cmol/kg — 0 for oxides in SCM
-  const specificSurface = ref(48)        // S, m²/g
+  const specificSurface = ref(DEFAULTS.S)
 
   // Scientific notation inputs
-  const epsilonMantissa = ref(7.08)
-  const epsilonExponent = ref(-10)
-  const hamakerMantissa = ref(5)
-  const hamakerExponent = ref(-20)
-  const concMantissa = ref(1)
-  const concExponent = ref(-4)
+  const epsilonMantissa = ref(DEFAULTS.epsilonMantissa)
+  const epsilonExponent = ref(DEFAULTS.epsilonExponent)
+  const hamakerMantissa = ref(DEFAULTS.aeffMantissa)
+  const hamakerExponent = ref(DEFAULTS.aeffExponent)
+  const concMantissa = ref(DEFAULTS.cMantissa)
+  const concExponent = ref(DEFAULTS.cExponent)
 
   // Distance (nm)
   const distance = ref(1)

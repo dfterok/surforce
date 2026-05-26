@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import * as XLSX from 'xlsx'
 import { ION_GAMMA } from '../engine/types'
-import { sciNotation } from '../engine/constants'
+import { DEFAULTS, sciNotation } from '../engine/constants'
 import { runFitting } from '../engine/scm-fitting'
 import type {
   FittingDataType, ExperimentalDataPoint, FittableParam,
@@ -22,14 +22,14 @@ export const useFittingStore = defineStore('fitting', () => {
   const scmModel = ref<ScmModel>('dlm')
 
   // Fixed physical parameters
-  const gasConstant = ref(8.314)
-  const temperature = ref(298)
-  const faradayConstant = ref(96485)
-  const specificSurface = ref(48)
-  const epsilonMantissa = ref(7.08)
-  const epsilonExponent = ref(-10)
-  const concMantissa = ref(1)
-  const concExponent = ref(-4)
+  const gasConstant = ref(DEFAULTS.R)
+  const temperature = ref(DEFAULTS.T)
+  const faradayConstant = ref(DEFAULTS.F)
+  const specificSurface = ref(DEFAULTS.S)
+  const epsilonMantissa = ref(DEFAULTS.epsilonMantissa)
+  const epsilonExponent = ref(DEFAULTS.epsilonExponent)
+  const concMantissa = ref(DEFAULTS.cMantissa)
+  const concExponent = ref(DEFAULTS.cExponent)
   const ionType = ref('Na')
   const electrolyteType = ref(11)
   const solidConcMantissa = ref(10)

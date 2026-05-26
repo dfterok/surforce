@@ -8,11 +8,12 @@
 // Physical constants (SI)
 export const PHYS = {
   R: 8.314,        // Gas constant, J/(K·mol)
+  T: 298,          // Default temperature, K
   F: 96485,        // Faraday constant, C/mol
   PI: Math.PI,
 } as const
 
-// Default parameter values (matching PyQt UI defaults)
+// Default parameter values (single source of truth for all modules)
 export const DEFAULTS = {
   R: 8.314,           // J/(K·mol)
   T: 298,             // K
@@ -20,6 +21,9 @@ export const DEFAULTS = {
   CEC: 16,            // cmol/kg
   S: 48,              // m²/g
   x: 1,               // nm (distance)
+  epsilon: 7.08e-10,  // F/m (= ε₀εᵣ, ε₀=8.854e-12, εᵣ≈80)
+  A: 5e-20,           // J (Hamaker constant)
+  c: 1e-4,            // mol/L (electrolyte concentration)
   // epsilon = 7.08e-10 F/m (= ε₀εᵣ, ε₀=8.854e-12, εᵣ≈80 for water at ~20°C)
   epsilonMantissa: 7.08,
   epsilonExponent: -10,

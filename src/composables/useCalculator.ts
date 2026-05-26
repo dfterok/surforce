@@ -1,6 +1,5 @@
 import { watch } from 'vue'
 import { useParametersStore } from '../stores/parameters'
-import { usePhStore } from '../stores/ph'
 import { useResultsStore } from '../stores/results'
 import { calculate } from '../engine/pipeline'
 import { ION_GAMMA } from '../engine/types'
@@ -8,7 +7,6 @@ import type { InputParameters } from '../engine/types'
 
 export function useCalculator() {
   const params = useParametersStore()
-  const phStore = usePhStore()
   const results = useResultsStore()
 
   function runCalculation() {
@@ -21,10 +19,10 @@ export function useCalculator() {
         F: params.faradayConstant,
         CEC: params.cec,
         S: params.specificSurface,
-        epsilon: params.permittivity(),  // F/m (SI)
+        epsilon: params.permittivity(),
         A: params.hamakerConstant(),
-        c: params.concentration(),       // mol/L (pipeline converts to mol/m³)
-        d: params.distanceInternal(),    // m (SI)
+        c: params.concentration(),
+        d: params.distanceInternal(),
         Z: ionGamma,
         psi0_manual: params.manualPsi0,
         elect: params.electrolyteType,
@@ -35,14 +33,6 @@ export function useCalculator() {
         ionType: params.ionType,
       }
 
-      // Add pH parameters when in pH mode
-      if (params.calcMode === 'ph') {
-        input.pH = phStore.pHValues[0] ?? 7
-        input.Ns = phStore.siteDensity
-        input.pKa1 = phStore.pKa1
-        input.pKa2 = phStore.pKa2
-      }
-
       const result = calculate(input)
       results.setResult(result)
     } catch (e: unknown) {
@@ -50,7 +40,6 @@ export function useCalculator() {
     }
   }
 
-  // Auto-calculate whenever any parameter changes
   watch(
     () => ({
       gasConstant: params.gasConstant,
@@ -69,11 +58,6 @@ export function useCalculator() {
       ionType: params.ionType,
       electrolyteType: params.electrolyteType,
       manualPsi0: params.manualPsi0,
-      // pH mode parameters
-      pH: phStore.pHValues[0],
-      Ns: phStore.siteDensity,
-      pKa1: phStore.pKa1,
-      pKa2: phStore.pKa2,
     }),
     () => { runCalculation() },
     { immediate: true, deep: true },
