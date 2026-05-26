@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import Plotly from 'plotly.js-dist-min'
+import { plotReact } from '../lib/plotly'
 import { usePhStore } from '../../stores/ph'
 
 const phStore = usePhStore()
@@ -25,7 +25,7 @@ function updateChart() {
   if (!chartEl.value) return
   const data = phStore.scmResults
   if (data.length === 0) {
-    Plotly.react(chartEl.value, [], getLayout(0, 1), getConfig())
+    plotReact(chartEl.value, [], getLayout(0, 1), getConfig())
     return
   }
 
@@ -70,7 +70,7 @@ function updateChart() {
   }
   const yRange = [0, Math.max(yMax * 1.3, 0.05)] // minimum 5% range
 
-  Plotly.react(chartEl.value, traces, getLayout(yRange[0], yRange[1]), getConfig())
+  plotReact(chartEl.value, traces, getLayout(yRange[0], yRange[1]), getConfig())
 }
 
 function getLayout(yMin: number, yMax: number): Partial<Plotly.Layout> {

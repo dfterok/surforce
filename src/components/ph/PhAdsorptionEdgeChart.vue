@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import Plotly from 'plotly.js-dist-min'
+import { plotReact } from '../lib/plotly'
 import { usePhStore } from '../../stores/ph'
 
 const phStore = usePhStore()
@@ -13,7 +13,7 @@ function updateChart() {
   const data = phStore.competitiveResults
   const ions = phStore.competitiveIons
   if (data.length === 0 || ions.length === 0) {
-    Plotly.react(chartEl.value, [], getLayout(), getConfig())
+    plotReact(chartEl.value, [], getLayout(), getConfig())
     return
   }
 
@@ -27,7 +27,7 @@ function updateChart() {
     line: { color: COLORS[i % COLORS.length], width: 2 },
   }))
 
-  Plotly.react(chartEl.value, traces, getLayout(), getConfig())
+  plotReact(chartEl.value, traces, getLayout(), getConfig())
 }
 
 function getLayout(): Partial<Plotly.Layout> {

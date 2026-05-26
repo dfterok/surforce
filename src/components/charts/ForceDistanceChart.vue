@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import Plotly from 'plotly.js-dist-min'
+import { plotReact } from '../lib/plotly'
 import { useChartStore, CURVE_COLORS, type CurveType } from '../../stores/chart'
 import { useParametersStore } from '../../stores/parameters'
 import { sweepMultiConcentration } from '../../engine/sweep'
@@ -50,7 +51,7 @@ function updateChart() {
   const baseParams = buildInput()
   const enabled = Array.from(chartStore.enabledCurves) as CurveType[]
   if (enabled.length === 0) {
-    Plotly.react(chartEl.value, [], getLayout())
+    plotReact(chartEl.value, [], getLayout())
     return
   }
 
@@ -97,7 +98,7 @@ function updateChart() {
     }
   }
 
-  Plotly.react(chartEl.value, traces, getLayout(), getConfig())
+  plotReact(chartEl.value, traces, getLayout(), getConfig())
 }
 
 function getLayout(): Partial<Plotly.Layout> {

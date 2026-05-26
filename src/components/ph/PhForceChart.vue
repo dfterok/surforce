@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from 'vue'
-import Plotly from 'plotly.js-dist-min'
+import { plotReact } from '../lib/plotly'
 import { usePhStore } from '../../stores/ph'
 import { CURVE_COLORS, type CurveType } from '../../stores/chart'
 
@@ -32,7 +32,7 @@ function updateChart() {
   if (!chartEl.value) return
   const data = phStore.results
   if (data.length === 0) {
-    Plotly.react(chartEl.value, [], getLayout(), getConfig())
+    plotReact(chartEl.value, [], getLayout(), getConfig())
     return
   }
 
@@ -52,7 +52,7 @@ function updateChart() {
     })
   }
 
-  Plotly.react(chartEl.value, traces, getLayout(), getConfig())
+  plotReact(chartEl.value, traces, getLayout(), getConfig())
 }
 
 function getLayout(): Partial<Plotly.Layout> {

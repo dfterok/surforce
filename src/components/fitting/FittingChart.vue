@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import Plotly from 'plotly.js-dist-min'
+import { plotReact } from '../lib/plotly'
 import { useFittingStore } from '../../stores/fitting'
 import { useI18n } from 'vue-i18n'
 
@@ -12,7 +12,7 @@ function updateChart() {
   if (!chartEl.value) return
   const result = fit.fittingResult
   if (!result) {
-    Plotly.react(chartEl.value, [], getLayout(), getConfig())
+    plotReact(chartEl.value, [], getLayout(), getConfig())
     return
   }
 
@@ -35,7 +35,7 @@ function updateChart() {
     },
   ]
 
-  Plotly.react(chartEl.value, traces, getLayout(), getConfig())
+  plotReact(chartEl.value, traces, getLayout(), getConfig())
 }
 
 function getLayout(): Partial<Plotly.Layout> {
