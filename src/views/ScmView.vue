@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import PhScmPanel from '../components/ph/PhScmPanel.vue'
 import PhControlPanel from '../components/ph/PhControlPanel.vue'
+import TheoryReference from '../components/TheoryReference.vue'
 
 const { t } = useI18n()
 </script>
@@ -16,5 +17,7 @@ const { t } = useI18n()
 
     <!-- pH–Force Calculation -->
     <PhControlPanel />
+
+    <TheoryReference />
   </div>
 </template>

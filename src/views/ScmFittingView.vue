@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import ScmFittingPanel from '../components/fitting/ScmFittingPanel.vue'
+import TheoryReference from '../components/TheoryReference.vue'
 
 const { t } = useI18n()
 </script>
@@ -11,5 +12,7 @@ const { t } = useI18n()
     <p class="text-gray-500 text-sm mb-6">{{ t('fitting.subtitle') }}</p>
 
     <ScmFittingPanel />
+
+    <TheoryReference />
   </div>
 </template>
