@@ -44,7 +44,7 @@ function toggleLang() {
         </nav>
       </div>
       <div class="flex items-center gap-2">
-        <span class="text-xs text-amber-600 font-medium">测试中...</span>
+        <span class="text-xs text-amber-600 font-medium">测试中 (under testing...)</span>
         <a
           href="https://github.com/dfterok/surforce"
           target="_blank"
