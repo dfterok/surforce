@@ -1,49 +1,37 @@
 /**
  * Midplane potential ψ_mid between two parallel plates
  *
- * For all electrolyte types (1:1, 1:2, 2:1), the midplane potential
- * is found by solving the first integral of the Poisson-Boltzmann equation:
+ * From the PB first integral:
+ *   dψ/dx = √(RT/ε) × pbIntegrand(ψ)
  *
- *   κd/2 = ∫[ψ_mid → ψ₀] dψ / f(ψ)
+ * Integrating from surface (ψ=ψ₀) to midplane (ψ=ψ_mid):
+ *   d/2 = √(ε/RT) × ∫ dψ / pbIntegrand(ψ)
  *
- * where f(ψ) = √(2RT/ε × Σ cᵢ[exp(-zᵢFψ/RT) - 1])
- *
- * At the midplane, dψ/dx = 0 (by symmetry), so the first integral gives
- * a relationship between ψ_mid and the integrated potential profile.
+ * So the code integral ∫ dψ/pbIntegrand = √(RT/ε) × d/2
  */
 
 import { brent } from './math-utils'
 import type { ElectrolyteType } from './types'
 
 /**
- * Ion contribution to the PB integrand denominator.
- * Returns √(2 × Σ cᵢ[exp(-zᵢFψ/RT) - 1]) scaled by √(RT/ε)
+ * pbIntegrand = √(2 × Σ cᵢ[exp(-zᵢFψ/RT) - 1])
  */
 function pbIntegrand(
   psi: number,
   R: number, T: number, F: number,
-  c: number,        // mol/L
-  Z: number,        // gamma coefficient
+  c: number,
+  Z: number,
   elect: ElectrolyteType,
 ): number {
-  const cSI = c * 1000  // mol/m³
+  const cSI = c * 1000
   const RT = R * T
 
   let c1: number, c2: number, z1: number, z2: number
   if (elect === 11) {
     c1 = cSI; c2 = cSI; z1 = Z; z2 = -Z
   } else if (elect === 12) {
-    // 1:2: e.g. Na₂SO₄ → [Na⁺]=2c, z=Z; [SO₄²⁻]=c, z=-2Z... wait
-    // Actually 1:2 means cation:anion valence ratio
-    // Na₂SO₄: 2 Na⁺ + SO₄²⁻, so c₁=2cSI (z=Z), c₂=cSI (z=-2Z)?
-    // No. The convention in this codebase (types.ts):
-    //   E12 = 12 means "1:2" = monovalent cation, divalent anion
-    //   So [Na⁺] = 2c, [SO₄²⁻] = c
-    //   c1 = 2cSI, z1 = Z (monovalent cation)
-    //   c2 = cSI, z2 = -2 (divalent anion, no gamma)
     c1 = 2 * cSI; c2 = cSI; z1 = Z; z2 = -2
   } else {
-    // 2:1: e.g. CaCl₂ → [Ca²⁺]=c, [Cl⁻]=2c
     c1 = cSI; c2 = 2 * cSI; z1 = 2; z2 = -Z
   }
 
@@ -58,19 +46,17 @@ export function midPotential(
   F: number,
   R: number,
   T: number,
-  k: number,
+  _k: number,
   psi0: number,
   d: number,
   elect: ElectrolyteType = 11,
   c: number = 0.001,
+  epsilon: number = 7.08e-10,
 ): number {
-  // Solve: ∫[ψ_mid → ψ₀] dψ / pbIntegrand(ψ) = kd/2
-  // Equivalently: F(ψ_mid) = ∫[ψ_mid → ψ₀] dψ / pbIntegrand(ψ) - kd/2 = 0
-
-  const target = k * d / 2
+  // target = √(RT/ε) × d/2  (physical distance ↔ integral conversion)
+  const target = Math.sqrt(R * T / epsilon) * d / 2
 
   function F_mid(psiMid: number): number {
-    // Numerical integration from psiMid to psi0 using Simpson's rule
     const n = 64
     const h = (psi0 - psiMid) / n
     if (h === 0) return -target
@@ -82,21 +68,21 @@ export function midPotential(
       const w = (i === 0 || i === n) ? 1 : (i % 2 === 0) ? 2 : 4
           sum += w / Math.max(denom, 1e-30)
     }
-    const integral = sum * h / 3
+    const integral = Math.abs(sum * h / 3)
 
     return integral - target
   }
 
-  // ψ_mid is between 0 and psi0 (for repulsive system, psi0 < 0)
-  const lo = Math.min(psi0, 0)
-  const hi = Math.max(-1e-10, psi0 * 0.01)
+  // Bracket: [psi0, psi0*0.01] avoids ψ=0 singularity
+  const inner = Math.min(psi0, psi0 * 0.01)
+  const outer = Math.max(psi0, psi0 * 0.01)
 
-  const psiMid = brent(F_mid, lo, hi, { maxIter: 100, tol: 1e-10 })
+  const psiMid = brent(F_mid, inner, outer, { maxIter: 200, tol: 1e-12 })
 
-  // Clamp: midplane potential should be between 0 and psi0
-  if (psiMid >= 0 || psiMid < psi0) {
-    return Math.min(psi0 * 0.5, -1e-6)
-  }
+  // Validate: ψ_mid must have same sign as psi0 and |ψ_mid| ≤ |ψ₀|
+  const valid = psi0 < 0
+    ? (psiMid <= 0 && psiMid >= psi0)
+    : (psiMid >= 0 && psiMid <= psi0)
 
-  return psiMid
+  return valid ? psiMid : psi0 * 0.5
 }

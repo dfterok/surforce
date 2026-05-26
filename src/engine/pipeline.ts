@@ -67,7 +67,7 @@ export function calculate(params: InputParameters): CalculationResult {
   }
 
   // Step 3: Midplane potential (uses electrolyte-specific PB equation)
-  const psimid = midPotential(Z, F, R, T, k, psi0, d, elect, c)
+  const psimid = midPotential(Z, F, R, T, k, psi0, d, elect, c, epsilon)
 
   // Step 4: Potential at distance x
   const psix = xPotential(Z, F, R, T, epsilon, k, elect, psi0, c, d)
