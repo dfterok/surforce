@@ -79,14 +79,14 @@ function getLayout(yMin: number, yMax: number): Partial<Plotly.Layout> {
     title: { text: 'Surface Speciation (charged species)' },
     xaxis: { title: { text: 'pH' }, range: [2, 12] },
     yaxis: {
-      title: { text: 'Fraction (charged)' },
+      title: { text: 'Fraction (charged)', standoff: 20 },
       range: [yMin, yMax],
       zeroline: true,
       zerolinecolor: '#999',
       zerolinewidth: 1,
     },
     yaxis2: {
-      title: { text: '≡SOH fraction' },
+      title: { text: '≡SOH fraction', standoff: 20 },
       overlaying: 'y',
       side: 'right',
       range: [0, 1.05],
