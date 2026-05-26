@@ -334,6 +334,8 @@ npm run build   # 生产构建
 
 ## 参考文献
 
+### DLVO 理论与胶体力
+
 1. Derjaguin, B.V., Landau, L. (1941). *Acta Physicochim. URSS*, 14, 633–662.
 2. Verwey, E.J.W., Overbeek, J.T.G. (1948). *Theory of the Stability of Lyophobic Colloids.* Elsevier.
 3. van Olphen, H. (1963). *An Introduction to Clay Colloid Chemistry.* Interscience.
@@ -344,6 +346,19 @@ npm run build   # 生产构建
 8. Grahame, D.C. (1947). *Chemical Reviews*, 41(3), 441–501.
 9. Gregory, J. (1981). *J. Colloid Interface Sci.*, 83(1), 138–145.
 10. Pashley, R.M. (1981). *J. Colloid Interface Sci.*, 83(2), 531–546.
+
+### 表面络合模型 (SCM)
+
+11. Stumm, W., Huang, C.P., Jenkins, S.R. (1970). Specific chemical interaction affecting the stability of dispersed systems. *Croat. Chem. Acta*, 42, 223–245.
+12. Stumm, W., Morgan, J.J. (1996). *Aquatic Chemistry: Chemical Equilibria and Rates in Natural Waters* (3rd ed.). Wiley. — 2-pK 质子化模型的理论基础。
+13. Davis, J.A., Leckie, J.O. (1978). Surface ionization and complexation at the oxide/water interface. *J. Colloid Interface Sci.*, 63(3), 480–499. — 扩散层模型 (DLM) 的经典论文。
+14. Stumm, W., Kummert, R., Sigg, L. (1980). A ligand exchange model for the adsorption of inorganic and organic ligands at hydrous oxide interfaces. *Croat. Chem. Acta*, 53, 291–306.
+15. Hayes, K.F., Leckie, J.O. (1987). Modeling ionic strength effects on cation adsorption at hydrous oxide/solution interfaces. *J. Colloid Interface Sci.*, 115(2), 564–572. — 三层模型 (TLM) 的核心论文。
+16. Dzombak, D.A., Morel, F.M.M. (1990). *Surface Complexation Modeling: Hydrous Ferric Oxide.* Wiley. — DLM 应用于水合氧化铁的系统专著，提供完整的表面络合常数数据库。
+17. Goldberg, S., Criscenti, L.J., Turner, D.R., Davis, J.A., Cantrell, K.J. (2007). Adsorption–desorption processes in subsurface reactive transport modeling. *Vadose Zone J.*, 6(3), 407–435. — SCM 模型综述与比较。
+18. Sahai, N., Sverjensky, D.A. (1997). Evaluation of internally consistent parameters for the triple-layer model by the systematic analysis of oxide surface titration data. *Geochim. Cosmochim. Acta*, 61(14), 2801–2826. — TLM 参数（C₁, C₂）的系统标定。
+19. Hiemstra, T., Van Riemsdijk, W.H. (1996). A surface structural approach to ion adsorption: The charge distribution (CD) model. *J. Colloid Interface Sci.*, 179(2), 488–508. — 电荷分布模型，SCM 的重要发展。
+20. Lützenkirchen, J. (2002). A consistent non-electrostatic approach to modelling surface complexation at the mineral/water interface. *Environ. Sci. Technol.*, 36(5), 1020–1028.
 
 ---
 
