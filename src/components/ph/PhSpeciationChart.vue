@@ -94,7 +94,7 @@ function getLayout(yMin: number, yMax: number): Partial<Plotly.Layout> {
     },
     showlegend: true,
     legend: { x: 1.12, y: 1, xanchor: 'left', bgcolor: 'rgba(255,255,255,0.8)', bordercolor: '#e5e7eb', borderwidth: 1 },
-    margin: { l: 70, r: 70, t: 40, b: 60 },
+    margin: { l: 85, r: 85, t: 40, b: 60 },
     paper_bgcolor: 'transparent',
     plot_bgcolor: 'transparent',
   }
