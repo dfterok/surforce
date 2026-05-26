@@ -256,6 +256,25 @@ Debye 长度验证基准：25°C 水中 1:1 电解质，κ⁻¹ ≈ 0.304/√c(m
 5. **离子特异性**：γ 值来自 Pashley (1981) 对云母表面的直接测量，应用于其他矿物时需注意适用性。
 6. **1:2 vs 2:1**：1:2 表示 1 个阳离子 + 2 个阴离子（如 CaCl₂），2:1 表示 2 个阳离子 + 1 个阴离子（如 Na₂SO₄）。
 7. **水化力**：水化力参数 (P₀ = 3.374 GPa, λ = 0.174 nm) 为经验值，适用于硅酸盐表面。
+8. **TLM 电解质结合常数约定**：Surforce 中 `log K₊` 和 `log K₋` 为**直接络合反应**的平衡常数：
+   ```
+   ≡SO⁻ + M⁺  = ≡SO⁻·M⁺         log K₊（Surforce 输入值）
+   ≡SOH₂⁺ + A⁻ = ≡SOH₂⁺·A⁻       log K₋（Surforce 输入值）
+   ```
+   而文献（如 Sahai & Sverjensky 1997）通常给出的是**包含质子化步骤的整体反应常数**：
+   ```
+   ≡SOH + M⁺    = ≡SO⁻·M⁺ + H⁺     log K_M（文献值）
+   ≡SOH + H⁺ + A⁻ = ≡SOH₂⁺·A⁻       log K_A（文献值）
+   ```
+   代入 Surforce 前需做转换：
+   ```
+   log K₊ = log K_M + pKa₂     （K₊ = K_M / Kₐ₂）
+   log K₋ = log K_A − pKa₁     （K₋ = K_A × Kₐ₁）
+   ```
+   示例（Goethite，Sahai & Sverjensky 1997）：
+   log K_M = −8.50, pKa₂ = 10.48 → log K₊ = 1.98
+   log K_A = 5.98,  pKa₁ = 6.28  → log K₋ = −0.30
+9. **SCM 默认参数已更新**：当前默认值对应通用矿物 TLM 基准配置（Ns=100, pKa₁=5, pKa₂=9, log K₊=−2, log K₋=−5, C₁=1, C₂=0.2）。如需模拟特定矿物，请参照文献替换参数。
 
 ---
 
