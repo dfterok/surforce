@@ -136,7 +136,7 @@ export const useFittingStore = defineStore('fitting', () => {
     const params: FittableParam[] = [
       makeParam(prev, 'pKa1', 'pKa₁', pKa1.value, 0, 14),
       makeParam(prev, 'pKa2', 'pKa₂', pKa2.value, 0, 14),
-      makeParam(prev, 'Ns', 'Ns (μmol/m²)', siteDensity.value, 0.1, 100),
+      makeParam(prev, 'Ns', 'Ns — surface site density (μmol/m²)', siteDensity.value, 0.1, 100),
     ]
 
     if (scmModel.value !== 'dlm') {
