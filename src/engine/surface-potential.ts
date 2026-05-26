@@ -49,24 +49,12 @@ export function surfPotential(
     return -2 * R * T / Z / F * Number(log((1 - a) / (1 + a)))
 
   } else if (elect === 12) {
-    // 1:2 electrolyte
-    // Solve: 1 + 6/(x-1) - 6/(x*exp(1)-1) - mean/c = 0
-    // Near x = 1.0001, domain x > 1
-    const b = solve(
-      (x: number) => 1 + 6 / (x - 1) - 6 / (x * Number(exp(1)) - 1) - mean / c,
-      1.0001,
-      { domain: [1.00001, 100] },
-    )
-    return -1 * R * T / F * Number(log((b * b + 4 * b + 1) / (b * b - 2 * b + 1)))
-
-  } else {
-    // 2:1 electrolyte
+    // 1:2 (CaCl₂)
     const a1 = 2 + sqrt(3)
     const a2 = 2 - sqrt(3)
     const a3 = 3 * (2 + sqrt(3))
     const a4 = 3 * (2 - sqrt(3))
 
-    // Solve the complex nonlinear equation near g = 0.6585
     const g = solve(
       (x: number) => {
         const e2x = Number(exp(2 * x))
@@ -84,5 +72,16 @@ export function surfPotential(
 
     const e2g = Number(exp(2 * g))
     return -R * T / F * Number(log((e2g + 1) ** 2 / (e2g ** 2 - 4 * e2g + 1)))
+
+  } else {
+    // 2:1 (Na₂SO₄)
+    // Solve: 1 + 6/(x-1) - 6/(x*exp(1)-1) - mean/c = 0
+    // Near x = 1.0001, domain x > 1
+    const b = solve(
+      (x: number) => 1 + 6 / (x - 1) - 6 / (x * Number(exp(1)) - 1) - mean / c,
+      1.0001,
+      { domain: [1.00001, 100] },
+    )
+    return -1 * R * T / F * Number(log((b * b + 4 * b + 1) / (b * b - 2 * b + 1)))
   }
 }

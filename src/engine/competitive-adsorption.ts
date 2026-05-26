@@ -36,6 +36,7 @@ function solveAdsorption(
   params: InputParameters,
   ions: CompetitiveIon[],
   solidConc: number, // g/L
+  prevPsi0?: number,
 ): CompetitiveSweepRow | null {
   const { R, T, F, CEC, S, Ns, pKa1, pKa2, Z, elect, c, epsilon, scmModel, C1, C2, logKPlus, logKMinus } = params
   const model: ScmModel = scmModel ?? 'dlm'
@@ -46,7 +47,7 @@ function solveAdsorption(
     if (model === 'ccm') {
       psi0 = ccmSurfacePotential(pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, C1!)
     } else if (model === 'tlm') {
-      const result = tlmSurfacePotential(pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, Z, elect, c, epsilon, C1!, C2!, logKPlus!, logKMinus!)
+      const result = tlmSurfacePotential(pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, Z, elect, c, epsilon, C1!, C2!, logKPlus!, logKMinus!, { initialPsi0: prevPsi0 })
       psi0 = result.psi0
     } else {
       psi0 = phSurfacePotential(pH, CEC, S, Ns!, pKa1!, pKa2!, R, T, F, Z, elect, c, epsilon)
@@ -110,12 +111,18 @@ export function competitiveSweep(
   if (ions.length === 0 || solidConc <= 0) return []
 
   const results: CompetitiveSweepRow[] = []
+  let prevPsi0: number | undefined
   for (const pH of pHValues) {
     try {
-      const row = solveAdsorption(pH, params, ions, solidConc)
-      if (row) results.push(row)
+      const row = solveAdsorption(pH, params, ions, solidConc, prevPsi0)
+      if (row) {
+        results.push(row)
+        prevPsi0 = row.psi0
+      } else {
+        prevPsi0 = undefined
+      }
     } catch {
-      // skip failed pH points
+      prevPsi0 = undefined
     }
   }
   return results

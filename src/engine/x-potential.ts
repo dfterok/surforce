@@ -34,19 +34,19 @@ export function xPotential(
     return 4 * R * T / Z / F * Number(atanh(i * Number(exp(-1 * kk * d))))
 
   } else if (elect === 12) {
-    // 1:2 electrolyte — κ from ionic strength: 2c·1² + c·2² = 6c
+    // 1:2 (CaCl₂) — κ from ionic strength: c·2² + 2c·1² = 6c
+    const kk = sqrt(6 * F * F * cSI / epsilon / R / T) as number
+    const ep = Number(exp(F * psi0 / R / T))
+    const i = Number(atanh(sqrt(1.0 / 3 * (1 + 2 * ep))))
+    return R * T / F * Number(log(1.5 * Number(tanh(0.5 * kk * d + i)) ** 2 - 0.5))
+
+  } else {
+    // 2:1 (Na₂SO₄) — κ from ionic strength: 2c·1² + c·2² = 6c
     const kk = sqrt(6 * F * F * cSI / epsilon / R / T) as number
     const ep = Number(exp(-1 * F * psi0 / R / T))
     const sq = sqrt(1 + 2 * ep) as number
     const i = (sq + sqrt(3)) / (sq - sqrt(3))
     const iekd = i * Number(exp(kk * d))
     return -1 * R * T / F * Number(log(1 + 6 * iekd / (iekd - 1) ** 2))
-
-  } else {
-    // 2:1 electrolyte — κ from ionic strength: c·2² + 2c·1² = 6c
-    const kk = sqrt(6 * F * F * cSI / epsilon / R / T) as number
-    const ep = Number(exp(F * psi0 / R / T))
-    const i = Number(atanh(sqrt(1.0 / 3 * (1 + 2 * ep))))
-    return R * T / F * Number(log(1.5 * Number(tanh(0.5 * kk * d + i)) ** 2 - 0.5))
   }
 }

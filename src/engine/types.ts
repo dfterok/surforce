@@ -9,9 +9,9 @@
 export enum ElectrolyteType {
   /** Symmetric 1:1 (e.g., NaCl, KCl) */
   E11 = 11,
-  /** Asymmetric 1:2 (e.g., Na2SO4) */
+  /** Asymmetric 1:2 (e.g., CaCl2) */
   E12 = 12,
-  /** Asymmetric 2:1 (e.g., CaCl2) */
+  /** Asymmetric 2:1 (e.g., Na2SO4) */
   E21 = 21,
 }
 
@@ -163,6 +163,9 @@ export interface SpeciationData {
   f_SOH2: number   // fraction of ≡SOH₂⁺
   f_SOH: number    // fraction of ≡SOH
   f_SONeg: number  // fraction of ≡SO⁻
+  // TLM electrolyte complex fractions (β-plane)
+  f_complexCation?: number  // ≡SO⁻·M⁺ (e.g. ≡SO⁻·Na⁺)
+  f_complexAnion?: number   // ≡SOH₂⁺·A⁻ (e.g. ≡SOH₂⁺·Cl⁻)
 }
 
 // Charge components decomposition

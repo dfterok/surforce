@@ -30,11 +30,11 @@ export function forceEdl(
     return 2 * R * T * cSI * (Math.cosh(ZFpsi) - 1)
 
   } else if (elect === 12) {
-    // 1:2: P = cRT(2·exp(-ZFψ/RT) + exp(2ZFψ/RT) - 3)
-    return R * T * cSI * (2 * Math.exp(-ZFpsi) + Math.exp(2 * ZFpsi) - 3)
+    // 1:2 (CaCl₂): P = cRT(exp(-2ZFψ/RT) + 2·exp(ZFψ/RT) - 3)
+    return R * T * cSI * (Math.exp(-2 * ZFpsi) + 2 * Math.exp(ZFpsi) - 3)
 
   } else {
-    // 2:1: P = cRT(exp(-2ZFψ/RT) + 2·exp(ZFψ/RT) - 3)
-    return R * T * cSI * (Math.exp(-2 * ZFpsi) + 2 * Math.exp(ZFpsi) - 3)
+    // 2:1 (Na₂SO₄): P = cRT(2·exp(-ZFψ/RT) + exp(2ZFψ/RT) - 3)
+    return R * T * cSI * (2 * Math.exp(-ZFpsi) + Math.exp(2 * ZFpsi) - 3)
   }
 }

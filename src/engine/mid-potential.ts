@@ -30,9 +30,11 @@ function pbIntegrand(
   if (elect === 11) {
     c1 = cSI; c2 = cSI; z1 = Z; z2 = -Z
   } else if (elect === 12) {
-    c1 = 2 * cSI; c2 = cSI; z1 = Z; z2 = -2
+    // 1:2 (CaCl₂): [Ca²⁺]=c, z=+2Z; [Cl⁻]=2c, z=-Z
+    c1 = cSI; c2 = 2 * cSI; z1 = 2 * Z; z2 = -Z
   } else {
-    c1 = cSI; c2 = 2 * cSI; z1 = 2; z2 = -Z
+    // 2:1 (Na₂SO₄): [Na⁺]=2c, z=+Z; [SO₄²⁻]=c, z=-2Z
+    c1 = 2 * cSI; c2 = cSI; z1 = Z; z2 = -2 * Z
   }
 
   const inner = c1 * (Math.exp(-z1 * F * psi / RT) - 1)

@@ -36,11 +36,13 @@ export function chargeDensity(
     c1 = cSI; c2 = cSI
     Z1 = Z; Z2 = -1 * Z
   } else if (elect === 12) {
-    c1 = 2 * cSI; c2 = cSI
-    Z1 = Z; Z2 = -2 * Z
-  } else {
+    // 1:2 (CaCl₂): [Ca²⁺]=c, z=+2Z; [Cl⁻]=2c, z=-Z
     c1 = cSI; c2 = 2 * cSI
     Z1 = 2 * Z; Z2 = -1 * Z
+  } else {
+    // 2:1 (Na₂SO₄): [Na⁺]=2c, z=+Z; [SO₄²⁻]=c, z=-2Z
+    c1 = 2 * cSI; c2 = cSI
+    Z1 = Z; Z2 = -2 * Z
   }
 
   const RT = R * T
