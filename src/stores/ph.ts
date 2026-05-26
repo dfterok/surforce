@@ -30,8 +30,8 @@ export const usePhStore = defineStore('ph', () => {
   const epsilonExponent = ref(DEFAULTS.epsilonExponent)
   const hamakerMantissa = ref(DEFAULTS.aeffMantissa)
   const hamakerExponent = ref(DEFAULTS.aeffExponent)
-  const concMantissa = ref(DEFAULTS.cMantissa)
-  const concExponent = ref(DEFAULTS.cExponent)
+  const concMantissa = ref(1)
+  const concExponent = ref(-2)
 
   // Distance (nm)
   const distance = ref(1)
@@ -41,11 +41,11 @@ export const usePhStore = defineStore('ph', () => {
   const electrolyteType = ref(11)
 
   // Surface chemistry parameters
-  const siteDensity = ref(10)     // Ns, μmol/m²
-  const pKa1 = ref(4.0)
-  const pKa2 = ref(8.0)
+  const siteDensity = ref(100)    // Ns, μmol/m²
+  const pKa1 = ref(5.0)
+  const pKa2 = ref(9.0)
   const pHText = ref('3, 5, 7, 9, 11')
-  const scmModel = ref<ScmModel>('dlm')
+  const scmModel = ref<ScmModel>('tlm')
 
   // SCM concentration parameters
   const solidConcMantissa = ref(10)    // 固相浓度 mantissa (g/L)
@@ -56,7 +56,7 @@ export const usePhStore = defineStore('ph', () => {
   // CCM / TLM parameters
   const C1 = ref(1.0)            // F/m²
   const C2 = ref(0.2)            // F/m²
-  const logKPlus = ref(-1.0)     // cation binding constant
+  const logKPlus = ref(-2.0)     // cation binding constant
   const logKMinus = ref(-5.0)    // anion binding constant
 
   // SCM analysis mode
