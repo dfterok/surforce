@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import Plotly from 'plotly.js-dist-min'
 import { plotReact } from '../lib/plotly'
 import { useChartStore, CURVE_COLORS, type CurveType } from '../../stores/chart'
 import { useParametersStore } from '../../stores/parameters'
 import { sweepMultiConcentration } from '../../engine/sweep'
-import { ION_GAMMA } from '../../engine/types'
+import { ION_GAMMA, GeometryType } from '../../engine/types'
 import type { InputParameters, CalculationResult } from '../../engine/types'
 
 const chartStore = useChartStore()
@@ -16,10 +16,16 @@ const FORCE_KEYS: Record<CurveType, { key: keyof CalculationResult; label: strin
   edl: { key: 'pedl', label: 'EDL' },
   vdw: { key: 'pvdW', label: 'van der Waals' },
   hydration: { key: 'phy', label: 'Hydration' },
+  hydrophobic: { key: 'phydrophobic', label: 'Hydrophobic' },
+  acidBase: { key: 'pacidBase', label: 'Acid-Base' },
   dlvo: { key: 'pdlvo', label: 'DLVO' },
+  xdlvo: { key: 'pxdlvo', label: 'XDLVO' },
   net: { key: 'pnet', label: 'Net' },
   efield: { key: 'E', label: 'Electric Field' },
 }
+
+const isPlatePlate = computed(() => paramsStore.geometry === GeometryType.PlatePlate)
+const forceUnit = computed(() => isPlatePlate.value ? 'Pa' : 'N')
 
 function buildInput(): InputParameters {
   return {
@@ -36,10 +42,14 @@ function buildInput(): InputParameters {
     psi0_manual: paramsStore.manualPsi0,
     elect: paramsStore.electrolyteType,
     calcMode: paramsStore.calcMode,
-    geometry: 'plate-plate',
-    sphereRadius1: 0,
-    sphereRadius2: 0,
+    geometry: paramsStore.geometry,
+    sphereRadius1: paramsStore.sphereRadius1,
+    sphereRadius2: paramsStore.sphereRadius2,
     ionType: paramsStore.ionType,
+    K_hydrophobic: paramsStore.enableHydrophobic ? paramsStore.KHydrophobic() : 0,
+    lambdaHydrophobic: paramsStore.lambdaHydrophobic * 1e-9,
+    K_acidBase: paramsStore.enableAcidBase ? paramsStore.KAcidBaseComputed() : 0,
+    lambdaAcidBase: paramsStore.lambdaAcidBase * 1e-9,
   }
 }
 
@@ -55,7 +65,7 @@ function updateChart() {
     return
   }
 
-  const concs = chartStore.concentrations.length > 0
+  const concs = chartStore.multiConc && chartStore.concentrations.length > 0
     ? chartStore.concentrations
     : [paramsStore.concentration()]
 
@@ -64,7 +74,6 @@ function updateChart() {
   )
 
   const traces: Plotly.Data[] = []
-  const useLog = chartStore.yLog
 
   for (const { c, curve } of sweepData) {
     for (const curveType of enabled) {
@@ -73,28 +82,13 @@ function updateChart() {
       const rawY = curve.map(p => p.result[info.key])
       const concLabel = concs.length > 1 ? ` c=${c}` : ''
 
-      if (useLog) {
-        // Log mode: plot |y|, indicate sign in name
-        const hasNeg = rawY.some(v => v < 0)
-        const signTag = hasNeg ? '(−)' : '(+)'
-        traces.push({
-          x,
-          y: rawY.map(v => Math.abs(v)),
-          name: `${info.label} ${signTag}${concLabel}`,
-          type: 'scatter',
-          mode: 'lines',
-          line: { color: CURVE_COLORS[curveType], width: 2, dash: hasNeg ? 'dash' : 'solid' },
-        })
-      } else {
-        // Linear mode: plot raw values, negatives show below zero
-        traces.push({
-          x, y: rawY,
-          name: `${info.label}${concLabel}`,
-          type: 'scatter',
-          mode: 'lines',
-          line: { color: CURVE_COLORS[curveType], width: 2 },
-        })
-      }
+      traces.push({
+        x, y: rawY,
+        name: `${info.label}${concLabel}`,
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: CURVE_COLORS[curveType], width: 2 },
+      })
     }
   }
 
@@ -104,19 +98,20 @@ function updateChart() {
 function getLayout(): Partial<Plotly.Layout> {
   const yType = chartStore.yLog ? 'log' : 'linear'
   const xType = chartStore.xLog ? 'log' : 'linear'
+  const unit = forceUnit.value
+  const titleText = isPlatePlate.value ? 'Force–Distance Curve' : 'Force–Distance Curve (Derjaguin)'
   return {
     autosize: true,
-    title: { text: 'Force–Distance Curve' },
+    title: { text: titleText },
     xaxis: {
       title: { text: 'Distance (nm)' },
       type: xType,
       ...(xType === 'log' ? { range: [Math.log10(chartStore.xMin), Math.log10(chartStore.xMax)] } : {}),
     },
     yaxis: {
-      title: { text: yType === 'log' ? '|Force| (Pa, log)' : 'Force (Pa)' },
-      type: yType,
+      title: { text: `Force (${unit})` },
       autorange: chartStore.yAuto,
-      zeroline: yType === 'linear',
+      zeroline: true,
       zerolinecolor: '#999',
       zerolinewidth: 1,
       ...(chartStore.yAuto ? {} : { range: [chartStore.yMin, chartStore.yMax] }),
@@ -132,13 +127,13 @@ function getLayout(): Partial<Plotly.Layout> {
       y0: 0, y1: 0,
       line: { color: '#999', width: 1, dash: 'dot' },
     }],
-    annotations: yType === 'linear' ? [{
+    annotations: [{
       x: 1.01, y: 0,
       xref: 'paper', yref: 'y',
       text: '0',
       showarrow: false,
       font: { size: 10, color: '#999' },
-    }] : [],
+    }],
   }
 }
 
@@ -168,12 +163,12 @@ onUnmounted(() => {
 watch(
   () => ({
     curves: Array.from(chartStore.enabledCurves),
+    multiConc: chartStore.multiConc,
     concs: [...chartStore.concentrations],
     xMin: chartStore.xMin,
     xMax: chartStore.xMax,
     xLog: chartStore.xLog,
     yAuto: chartStore.yAuto,
-    yLog: chartStore.yLog,
     yMin: chartStore.yMin,
     yMax: chartStore.yMax,
     nPoints: chartStore.nPoints,
@@ -190,6 +185,15 @@ watch(
     epsilon: paramsStore.permittivity(),
     A: paramsStore.hamakerConstant(),
     psi0: paramsStore.manualPsi0,
+    geometry: paramsStore.geometry,
+    R1: paramsStore.sphereRadius1,
+    R2: paramsStore.sphereRadius2,
+    enableHydrophobic: paramsStore.enableHydrophobic,
+    KHydrophobic: paramsStore.KHydrophobic(),
+    lambdaHydrophobic: paramsStore.lambdaHydrophobic,
+    enableAcidBase: paramsStore.enableAcidBase,
+    KAcidBase: paramsStore.KAcidBaseComputed(),
+    lambdaAcidBase: paramsStore.lambdaAcidBase,
   }),
   debouncedUpdate,
   { deep: true },

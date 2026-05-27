@@ -48,36 +48,59 @@ export function midPotential(
   F: number,
   R: number,
   T: number,
-  _k: number,
+  kappa: number,
   psi0: number,
   d: number,
   elect: ElectrolyteType = 11,
   c: number = 0.001,
   epsilon: number = 7.08e-10,
 ): number {
+  const kd = kappa * d
+
+  // For very large κd, ψ_mid → 0 and the solver becomes unreliable.
+  if (kd > 50) {
+    return psi0 / Math.cosh(kd / 2)
+  }
+
   // target = √(RT/ε) × d/2  (physical distance ↔ integral conversion)
   const target = Math.sqrt(R * T / epsilon) * d / 2
 
   function F_mid(psiMid: number): number {
-    const n = 64
-    const h = (psi0 - psiMid) / n
-    if (h === 0) return -target
+    // Log-space integration: ψ = ψMid × exp(t), dψ = ψ dt
+    // Removes the 1/ψ singularity at ψ=0 because
+    //   ψ/pbIntegrand → RT/(√(2c)·ZF) = const near ψ=0
+    if (psiMid === 0 || !isFinite(psiMid)) return Infinity
+
+    const ratio = psi0 / psiMid
+    if (ratio <= 0 || !isFinite(ratio)) return -target
+
+    const tMax = Math.log(ratio)
+    if (tMax <= 0) return -target
+
+    const n = 128
+    const ht = tMax / n
 
     let sum = 0
     for (let i = 0; i <= n; i++) {
-      const psi = psiMid + i * h
+      const t = i * ht
+      const psi = psiMid * Math.exp(t)
       const denom = pbIntegrand(psi, R, T, F, c, Z, elect)
+      const val = Math.abs(psi) / Math.max(denom, 1e-30)
       const w = (i === 0 || i === n) ? 1 : (i % 2 === 0) ? 2 : 4
-          sum += w / Math.max(denom, 1e-30)
+      sum += w * val
     }
-    const integral = Math.abs(sum * h / 3)
+    const integral = sum * ht / 3
 
     return integral - target
   }
 
-  // Bracket: [psi0, psi0*0.01] avoids ψ=0 singularity
-  const inner = Math.min(psi0, psi0 * 0.01)
-  const outer = Math.max(psi0, psi0 * 0.01)
+  // Adaptive bracket: ψ_est from linearized PB is a lower bound on ψ_mid
+  const psiEst = psi0 / Math.cosh(kd / 2)
+  const minAbs = Math.max(Math.abs(psiEst) * 0.01, 1e-30)
+  const psiNearZero = Math.sign(psi0) * minAbs
+
+  const inner = Math.min(psi0, psiNearZero)
+  const outer = Math.max(psi0, psiNearZero)
 
   const psiMid = brent(F_mid, inner, outer, { maxIter: 200, tol: 1e-12 })
 
@@ -86,5 +109,5 @@ export function midPotential(
     ? (psiMid <= 0 && psiMid >= psi0)
     : (psiMid >= 0 && psiMid <= psi0)
 
-  return valid ? psiMid : psi0 * 0.5
+  return valid ? psiMid : psiEst
 }

@@ -40,12 +40,6 @@ const chartStore = useChartStore()
         {{ t('chart.xLog') }}
       </label>
     </div>
-    <div class="col-span-2">
-      <label class="flex items-center gap-2 text-xs text-gray-600">
-        <input v-model="chartStore.yLog" type="checkbox" />
-        {{ t('chart.yLog') }}
-      </label>
-    </div>
     <template v-if="!chartStore.yAuto">
       <div>
         <label class="text-gray-600 text-xs">{{ t('chart.yMin') }}</label>

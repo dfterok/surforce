@@ -21,24 +21,31 @@ function removeConc(idx: number) {
 
 <template>
   <div class="space-y-2">
-    <label class="text-xs text-gray-600">
-      {{ t('chart.concentrations') }}
+    <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        v-model="chartStore.multiConc"
+        class="rounded border-gray-300"
+      />
+      {{ t('chart.multiConc') }}
     </label>
-    <input
-      v-model="inputText"
-      type="text"
-      placeholder="e.g. 1e-4, 1e-3, 0.01, 0.1"
-      class="w-full border rounded px-2 py-1 text-xs"
-    />
-    <div v-if="chartStore.concentrations.length" class="flex flex-wrap gap-1.5">
-      <span
-        v-for="(c, i) in chartStore.concentrations"
-        :key="i"
-        class="inline-flex items-center gap-1 bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full"
-      >
-        {{ c }}
-        <button @click="removeConc(i)" class="hover:text-red-500">&times;</button>
-      </span>
-    </div>
+    <template v-if="chartStore.multiConc">
+      <input
+        v-model="inputText"
+        type="text"
+        :placeholder="t('chart.concPlaceholder')"
+        class="w-full border rounded px-2 py-1 text-xs"
+      />
+      <div v-if="chartStore.concentrations.length" class="flex flex-wrap gap-1.5">
+        <span
+          v-for="(c, i) in chartStore.concentrations"
+          :key="i"
+          class="inline-flex items-center gap-1 bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full"
+        >
+          {{ c }}
+          <button @click="removeConc(i)" class="hover:text-red-500">&times;</button>
+        </span>
+      </div>
+    </template>
   </div>
 </template>

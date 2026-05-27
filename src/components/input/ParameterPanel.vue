@@ -2,12 +2,20 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParametersStore } from '../../stores/parameters'
+import { useChartStore } from '../../stores/chart'
 import SciNotationInput from './SciNotationInput.vue'
+import { GeometryType } from '../../engine/types'
 
 const { t } = useI18n()
 const params = useParametersStore()
+const chartStore = useChartStore()
 
 const needsCEC = computed(() => params.calcMode !== 'manual')
+const needsR1 = computed(() => params.geometry !== GeometryType.PlatePlate)
+const needsR2 = computed(() => params.geometry === GeometryType.SphereSphere)
+const showXdlvo = computed(() => params.enableHydrophobic || params.enableAcidBase)
+const abContactAngleMode = computed(() => params.abInputMode === 'contactAngle')
+
 const disCls = (active: boolean) => active ? '' : 'opacity-40 pointer-events-none'
 </script>
 
@@ -97,7 +105,7 @@ const disCls = (active: boolean) => active ? '' : 'opacity-40 pointer-events-non
       </div>
 
       <!-- c (scientific notation) -->
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2" :class="disCls(!chartStore.multiConc)">
         <label class="text-gray-600 shrink-0">{{ t('input.concentration') }}</label>
         <div class="flex items-center gap-1">
           <SciNotationInput v-model:mantissa="params.concMantissa" v-model:exponent="params.concExponent" />
@@ -154,6 +162,151 @@ const disCls = (active: boolean) => active ? '' : 'opacity-40 pointer-events-non
           2:1
         </label>
       </div>
+
+      <!-- Geometry -->
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="text-gray-600 text-sm">{{ t('input.geometry') }}</span>
+        <label class="flex items-center gap-1 text-sm">
+          <input type="radio" v-model="params.geometry" :value="'plate-plate'" />
+          {{ t('input.platePlate') }}
+        </label>
+        <label class="flex items-center gap-1 text-sm">
+          <input type="radio" v-model="params.geometry" :value="'sphere-plate'" />
+          {{ t('input.spherePlate') }}
+        </label>
+        <label class="flex items-center gap-1 text-sm">
+          <input type="radio" v-model="params.geometry" :value="'sphere-sphere'" />
+          {{ t('input.sphereSphere') }}
+        </label>
+      </div>
+
+      <!-- Sphere radii -->
+      <div v-if="needsR1" class="flex items-center gap-1">
+        <span class="text-gray-600 text-sm">{{ t('input.sphereRadius1') }}</span>
+        <input v-model.number="params.sphereRadius1" type="number" step="any" min="0.1"
+          class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
+        <span class="text-xs text-gray-400">nm</span>
+      </div>
+      <div v-if="needsR2" class="flex items-center gap-1">
+        <span class="text-gray-600 text-sm">{{ t('input.sphereRadius2') }}</span>
+        <input v-model.number="params.sphereRadius2" type="number" step="any" min="0.1"
+          class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
+        <span class="text-xs text-gray-400">nm</span>
+      </div>
     </div>
+
+    <!-- XDLVO Parameters (collapsible) -->
+    <details class="pt-2 border-t border-gray-100">
+      <summary class="text-sm font-medium text-gray-600 cursor-pointer select-none">
+        {{ t('input.nonDlvoForces') }}
+      </summary>
+
+      <div class="mt-2 space-y-2">
+        <!-- Hydrophobic force -->
+        <div class="bg-gray-50 rounded p-2 space-y-1">
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" v-model="params.enableHydrophobic" />
+            <span class="text-gray-700 font-medium">{{ t('input.hydrophobicForce') }}</span>
+          </label>
+          <div v-if="params.enableHydrophobic" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm pl-5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-gray-600">K<sub>123</sub></label>
+              <div class="flex items-center gap-1">
+                <SciNotationInput v-model:mantissa="params.hydrophobicMantissa" v-model:exponent="params.hydrophobicExponent" />
+                <span class="text-xs text-gray-400">J</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-gray-600">λ</label>
+              <div class="flex items-center gap-1">
+                <input v-model.number="params.lambdaHydrophobic" type="number" step="any"
+                  class="w-20 px-2 py-1 border border-gray-300 rounded text-sm" />
+                <span class="text-xs text-gray-400">nm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lewis acid-base force -->
+        <div class="bg-gray-50 rounded p-2 space-y-1">
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" v-model="params.enableAcidBase" />
+            <span class="text-gray-700 font-medium">{{ t('input.acidBaseForce') }}</span>
+          </label>
+          <div v-if="params.enableAcidBase" class="pl-5 space-y-1">
+            <!-- Mode switch -->
+            <div class="flex items-center gap-x-3 gap-y-1 text-sm">
+              <label class="flex items-center gap-1">
+                <input type="radio" v-model="params.abInputMode" value="direct" />
+                {{ t('input.directParams') }}
+              </label>
+              <label class="flex items-center gap-1">
+                <input type="radio" v-model="params.abInputMode" value="contactAngle" />
+                {{ t('input.contactAngle') }}
+              </label>
+            </div>
+
+            <!-- Direct mode -->
+            <div v-if="!abContactAngleMode" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-gray-600">K<sub>AB</sub></label>
+                <div class="flex items-center gap-1">
+                  <SciNotationInput v-model:mantissa="params.acidBaseMantissa" v-model:exponent="params.acidBaseExponent" />
+                  <span class="text-xs text-gray-400">Pa</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-gray-600">λ<sub>AB</sub></label>
+                <div class="flex items-center gap-1">
+                  <input v-model.number="params.lambdaAcidBase" type="number" step="any"
+                    class="w-20 px-2 py-1 border border-gray-300 rounded text-sm" />
+                  <span class="text-xs text-gray-400">nm</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contact angle mode -->
+            <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-gray-600">θ<sub>1</sub></label>
+                <div class="flex items-center gap-1">
+                  <input v-model.number="params.contactAngle1" type="number" step="1"
+                    class="w-20 px-2 py-1 border border-gray-300 rounded text-sm" />
+                  <span class="text-xs text-gray-400">deg</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-gray-600">θ<sub>2</sub></label>
+                <div class="flex items-center gap-1">
+                  <input v-model.number="params.contactAngle2" type="number" step="1"
+                    class="w-20 px-2 py-1 border border-gray-300 rounded text-sm" />
+                  <span class="text-xs text-gray-400">deg</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-gray-600">γ<sup>LW</sup><sub>1</sub></label>
+                <div class="flex items-center gap-1">
+                  <input v-model.number="params.gammaLW1" type="number" step="any"
+                    class="w-20 px-2 py-1 border border-gray-300 rounded text-sm" />
+                  <span class="text-xs text-gray-400">mJ/m²</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-gray-600">γ<sup>LW</sup><sub>2</sub></label>
+                <div class="flex items-center gap-1">
+                  <input v-model.number="params.gammaLW2" type="number" step="any"
+                    class="w-20 px-2 py-1 border border-gray-300 rounded text-sm" />
+                  <span class="text-xs text-gray-400">mJ/m²</span>
+                </div>
+              </div>
+              <!-- Show computed K_AB -->
+              <div class="col-span-2 text-xs text-gray-500">
+                Computed K<sub>AB</sub> = {{ params.KAcidBaseComputed().toExponential(3) }} Pa
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
   </div>
 </template>

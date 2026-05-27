@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useParametersStore } from '../stores/parameters'
+import { useChartStore } from '../stores/chart'
 import { useCalculator } from '../composables/useCalculator'
+import { sweepMultiConcentration } from '../engine/sweep'
+import { ION_GAMMA } from '../engine/types'
+import { exportSweepToXlsx, exportSweepToCsv } from '../composables/useExport'
 import ParameterPanel from '../components/input/ParameterPanel.vue'
 import SingleResultPanel from '../components/results/SingleResultPanel.vue'
 import ForceDistanceChart from '../components/charts/ForceDistanceChart.vue'
+import StabilityPanel from '../components/charts/StabilityPanel.vue'
 import ChartTypeSelector from '../components/charts/ChartTypeSelector.vue'
 import ChartRangeControls from '../components/charts/ChartRangeControls.vue'
 import ConcentrationEditor from '../components/charts/ConcentrationEditor.vue'
@@ -15,6 +20,7 @@ import TheoryReference from '../components/TheoryReference.vue'
 
 const { t } = useI18n()
 const params = useParametersStore()
+const chartStore = useChartStore()
 
 params.loadFromStorage()
 
@@ -23,6 +29,50 @@ const { runCalculation } = useCalculator()
 function resetDefaults() {
   localStorage.removeItem('surforce-parameters')
   location.reload()
+}
+
+function buildInput() {
+  return {
+    R: params.gasConstant,
+    T: params.temperature,
+    F: params.faradayConstant,
+    CEC: params.cec,
+    S: params.specificSurface,
+    epsilon: params.permittivity(),
+    A: params.hamakerConstant(),
+    c: params.concentration(),
+    d: params.distanceInternal(),
+    Z: ION_GAMMA[params.ionType],
+    psi0_manual: params.manualPsi0,
+    elect: params.electrolyteType,
+    calcMode: params.calcMode,
+    geometry: params.geometry,
+    sphereRadius1: params.sphereRadius1,
+    sphereRadius2: params.sphereRadius2,
+    ionType: params.ionType,
+    K_hydrophobic: params.enableHydrophobic ? params.KHydrophobic() : 0,
+    lambdaHydrophobic: params.lambdaHydrophobic * 1e-9,
+    K_acidBase: params.enableAcidBase ? params.KAcidBaseComputed() : 0,
+    lambdaAcidBase: params.lambdaAcidBase * 1e-9,
+  }
+}
+
+function exportCurveCsv() {
+  const baseParams = buildInput()
+  const concs = chartStore.multiConc && chartStore.concentrations.length > 0
+    ? chartStore.concentrations
+    : [params.concentration()]
+  const data = sweepMultiConcentration(baseParams, concs, chartStore.xMin, chartStore.xMax, chartStore.nPoints)
+  exportSweepToCsv(data, baseParams)
+}
+
+function exportCurveXlsx() {
+  const baseParams = buildInput()
+  const concs = chartStore.multiConc && chartStore.concentrations.length > 0
+    ? chartStore.concentrations
+    : [params.concentration()]
+  const data = sweepMultiConcentration(baseParams, concs, chartStore.xMin, chartStore.xMax, chartStore.nPoints)
+  exportSweepToXlsx(data, baseParams)
 }
 </script>
 
@@ -48,6 +98,16 @@ function resetDefaults() {
     </div>
     <div>
       <SingleResultPanel />
+      <div class="flex justify-end gap-2 mt-3">
+        <button @click="exportCurveCsv"
+          class="text-xs px-3 py-1.5 border border-gray-300 rounded text-gray-600 hover:bg-gray-100 transition-colors">
+          {{ t('chart.exportCsv') }}
+        </button>
+        <button @click="exportCurveXlsx"
+          class="text-xs px-3 py-1.5 border border-gray-300 rounded text-gray-600 hover:bg-gray-100 transition-colors">
+          {{ t('chart.exportXlsx') }}
+        </button>
+      </div>
     </div>
   </div>
 
@@ -74,6 +134,11 @@ function resetDefaults() {
       <BatchResultTable />
     </div>
     <ExportButton />
+  </section>
+
+  <!-- Section 4: Stability Analysis -->
+  <section class="mt-8 border-t pt-6">
+    <StabilityPanel />
   </section>
 
   <!-- Section 4: Theory & References -->

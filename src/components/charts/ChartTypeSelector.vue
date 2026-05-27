@@ -7,7 +7,10 @@ const curveOptions: { type: CurveType; label: string }[] = [
   { type: 'edl', label: 'EDL' },
   { type: 'vdw', label: 'van der Waals' },
   { type: 'hydration', label: 'Hydration' },
+  { type: 'hydrophobic', label: 'Hydrophobic' },
+  { type: 'acidBase', label: 'Acid-Base' },
   { type: 'dlvo', label: 'DLVO' },
+  { type: 'xdlvo', label: 'XDLVO' },
   { type: 'net', label: 'Net' },
   { type: 'efield', label: 'Electric Field' },
 ]

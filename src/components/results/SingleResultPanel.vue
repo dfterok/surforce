@@ -1,13 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useResultsStore } from '../../stores/results'
+import { GeometryType } from '../../engine/types'
 
 const { t } = useI18n()
 const store = useResultsStore()
 
+const isPlatePlate = computed(() => store.result?.geometry === GeometryType.PlatePlate)
+const forceUnit = computed(() => isPlatePlate.value ? 'Pa' : 'N')
+
 function fmt(val: number | undefined, precision: number): string {
   if (val === undefined || val === null || isNaN(val)) return '—'
   return val.toPrecision(precision)
+}
+
+function hasXdlvo(): boolean {
+  if (!store.result) return false
+  return (store.result.phydrophobic !== 0 || store.result.pacidBase !== 0)
 }
 </script>
 
@@ -70,27 +80,45 @@ function fmt(val: number | undefined, precision: number): string {
           <div class="flex items-center justify-between">
             <span class="text-gray-600">{{ t('result.edlForce') }}</span>
             <span class="font-mono">{{ fmt(store.result.pedl, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ forceUnit }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-gray-600">{{ t('result.vdwForce') }}</span>
             <span class="font-mono">{{ fmt(store.result.pvdW, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ forceUnit }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-gray-600">{{ t('result.hydrationForce') }}</span>
             <span class="font-mono">{{ fmt(store.result.phy, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ forceUnit }}</span>
           </div>
+          <!-- XDLVO forces (show only if non-zero) -->
+          <template v-if="hasXdlvo()">
+            <div class="flex items-center justify-between">
+              <span class="text-gray-600">{{ t('result.hydrophobicForce') }}</span>
+              <span class="font-mono">{{ fmt(store.result.phydrophobic, 4) }}</span>
+              <span class="text-xs text-gray-400 w-12 text-right">{{ forceUnit }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-600">{{ t('result.acidBaseForce') }}</span>
+              <span class="font-mono">{{ fmt(store.result.pacidBase, 4) }}</span>
+              <span class="text-xs text-gray-400 w-12 text-right">{{ forceUnit }}</span>
+            </div>
+            <div class="flex items-center justify-between font-medium">
+              <span class="text-orange-700">{{ t('result.xdlvoForce') }}</span>
+              <span class="font-mono text-orange-700">{{ fmt(store.result.pxdlvo, 4) }}</span>
+              <span class="text-xs text-gray-400 w-12 text-right">{{ forceUnit }}</span>
+            </div>
+          </template>
           <div class="flex items-center justify-between font-medium">
             <span class="text-gray-700">{{ t('result.dlvoForce') }}</span>
             <span class="font-mono text-blue-700">{{ fmt(store.result.pdlvo, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ forceUnit }}</span>
           </div>
           <div class="flex items-center justify-between font-semibold">
             <span class="text-gray-800">{{ t('result.netForce') }}</span>
             <span class="font-mono text-indigo-700">{{ fmt(store.result.pnet, 4) }}</span>
-            <span class="text-xs text-gray-400 w-12 text-right">{{ t('units.pa') }}</span>
+            <span class="text-xs text-gray-400 w-12 text-right">{{ forceUnit }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-gray-600">{{ t('result.electricField') }}</span>

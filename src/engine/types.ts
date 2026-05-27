@@ -71,6 +71,12 @@ export interface InputParameters {
   sphereRadius1: number // nm, for sphere-plate or sphere-sphere
   sphereRadius2: number // nm, for sphere-sphere
 
+  // XDLVO parameters (optional, zero when not set)
+  K_hydrophobic?: number      // Hydrophobic force constant, J
+  lambdaHydrophobic?: number  // Hydrophobic decay wavelength, m
+  K_acidBase?: number         // Lewis AB force constant, Pa
+  lambdaAcidBase?: number     // AB decay wavelength, m
+
   // SCM parameters (used by ph-surface-potential, scm-sweep, etc.)
   pH?: number       // Solution pH
   Ns?: number       // Surface site density, μmol/m²
@@ -94,11 +100,18 @@ export interface CalculationResult {
   psix: number        // Potential at distance x, V
   sigma: number       // Surface charge density, C/m²
   E: number           // Electric field at x, V/m
-  pedl: number        // EDL force, Pa
-  pvdW: number        // van der Waals force, Pa
-  phy: number         // Hydration force, Pa
-  pdlvo: number       // DLVO total force, Pa
-  pnet: number        // Net force (DLVO + hydration), Pa
+  pedl: number        // EDL force, Pa (plate-plate) or N (sphere)
+  pvdW: number        // van der Waals force, Pa or N
+  phy: number         // Hydration force, Pa or N
+  pdlvo: number       // DLVO total force, Pa or N
+  pnet: number        // Net force (DLVO + hydration + XDLVO), Pa or N
+  // XDLVO forces (zero when not enabled)
+  phydrophobic: number  // Hydrophobic force, Pa or N
+  pacidBase: number     // Lewis acid-base force, Pa or N
+  pxdlvo: number        // XDLVO total (EDL + vdW + hydrophobic + acidBase), Pa or N
+  // Geometry info
+  geometry: GeometryType  // which geometry was used
+  R_eff: number           // effective radius (m), Inf for plate-plate
 }
 
 // Force components (for charting)
@@ -106,7 +119,10 @@ export interface ForceComponents {
   edl: number
   vdw: number
   hydration: number
+  hydrophobic: number
+  acidBase: number
   dlvo: number
+  xdlvo: number
   net: number
 }
 
