@@ -78,35 +78,35 @@ function exportCurveXlsx() {
 
 <template>
   <!-- Section 1: Single-point calculator -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-    <div class="space-y-4">
-      <ParameterPanel />
-      <div class="flex gap-2">
-        <button
-          @click="runCalculation"
-          class="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors text-sm"
-        >
-          {{ t('input.calculate') }}
-        </button>
-        <button
-          @click="resetDefaults"
-          class="py-2 px-4 border border-gray-300 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
-        >
-          {{ t('input.reset') }}
-        </button>
-      </div>
-    </div>
-    <div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+    <ParameterPanel />
+    <div class="lg:sticky lg:top-4 flex flex-col h-full">
       <SingleResultPanel />
-      <div class="flex justify-end gap-2 mt-3">
-        <button @click="exportCurveCsv"
-          class="text-xs px-3 py-1.5 border border-gray-300 rounded text-gray-600 hover:bg-gray-100 transition-colors">
-          {{ t('chart.exportCsv') }}
-        </button>
-        <button @click="exportCurveXlsx"
-          class="text-xs px-3 py-1.5 border border-gray-300 rounded text-gray-600 hover:bg-gray-100 transition-colors">
-          {{ t('chart.exportXlsx') }}
-        </button>
+      <div class="mt-auto pt-3 space-y-2">
+        <div class="flex gap-2">
+          <button
+            @click="runCalculation"
+            class="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors text-sm"
+          >
+            {{ t('input.calculate') }}
+          </button>
+          <button
+            @click="resetDefaults"
+            class="py-2 px-4 border border-gray-300 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
+          >
+            {{ t('input.reset') }}
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <button @click="exportCurveXlsx"
+            class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs rounded-lg transition-colors">
+            {{ t('chart.exportXlsx') }}
+          </button>
+          <button @click="exportCurveCsv"
+            class="px-3 py-1.5 border border-gray-300 text-gray-600 hover:bg-gray-100 text-xs rounded-lg transition-colors">
+            {{ t('chart.exportCsv') }}
+          </button>
+        </div>
       </div>
     </div>
   </div>

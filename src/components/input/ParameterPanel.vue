@@ -117,20 +117,22 @@ const disCls = (active: boolean) => active ? '' : 'opacity-40 pointer-events-non
     <!-- Mode & Type selectors -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-gray-100">
       <!-- Calculation mode -->
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div class="space-y-1">
         <span class="text-gray-600 text-sm">{{ t('input.calcMode') }}</span>
-        <label class="flex items-center gap-1 text-sm">
-          <input type="radio" v-model="params.calcMode" value="equation" />
-          {{ t('input.equation') }}
-        </label>
-        <label class="flex items-center gap-1 text-sm">
-          <input type="radio" v-model="params.calcMode" value="manual" />
-          {{ t('input.manual') }}
-        </label>
+        <div class="flex items-center gap-x-4">
+          <label class="flex items-center gap-1 text-sm">
+            <input type="radio" v-model="params.calcMode" value="equation" />
+            {{ t('input.equation') }}
+          </label>
+          <label class="flex items-center gap-1 text-sm">
+            <input type="radio" v-model="params.calcMode" value="manual" />
+            {{ t('input.manual') }}
+          </label>
+        </div>
       </div>
 
       <!-- Manual psi0 -->
-      <div v-if="params.calcMode === 'manual'" class="flex items-center gap-1">
+      <div :class="disCls(params.calcMode === 'manual')" class="flex items-center gap-1 transition-opacity">
         <span class="text-gray-600 text-sm">{{ t('input.manualPsi0') }}</span>
         <input v-model.number="params.manualPsi0" type="number" step="any"
           class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
@@ -164,34 +166,36 @@ const disCls = (active: boolean) => active ? '' : 'opacity-40 pointer-events-non
       </div>
 
       <!-- Geometry -->
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div class="col-span-2 space-y-1">
         <span class="text-gray-600 text-sm">{{ t('input.geometry') }}</span>
-        <label class="flex items-center gap-1 text-sm">
-          <input type="radio" v-model="params.geometry" :value="'plate-plate'" />
-          {{ t('input.platePlate') }}
-        </label>
-        <label class="flex items-center gap-1 text-sm">
-          <input type="radio" v-model="params.geometry" :value="'sphere-plate'" />
-          {{ t('input.spherePlate') }}
-        </label>
-        <label class="flex items-center gap-1 text-sm">
-          <input type="radio" v-model="params.geometry" :value="'sphere-sphere'" />
-          {{ t('input.sphereSphere') }}
-        </label>
+        <div class="flex items-center gap-x-4">
+          <label class="flex items-center gap-1 text-sm">
+            <input type="radio" v-model="params.geometry" :value="'plate-plate'" />
+            {{ t('input.platePlate') }}
+          </label>
+          <label class="flex items-center gap-1 text-sm">
+            <input type="radio" v-model="params.geometry" :value="'sphere-plate'" />
+            {{ t('input.spherePlate') }}
+          </label>
+          <label class="flex items-center gap-1 text-sm">
+            <input type="radio" v-model="params.geometry" :value="'sphere-sphere'" />
+            {{ t('input.sphereSphere') }}
+          </label>
+        </div>
       </div>
 
       <!-- Sphere radii -->
-      <div v-if="needsR1" class="flex items-center gap-1">
-        <span class="text-gray-600 text-sm">{{ t('input.sphereRadius1') }}</span>
+      <div :class="disCls(needsR1)" class="col-span-2 flex items-center gap-3 transition-opacity">
+        <span class="text-gray-600 text-sm shrink-0">{{ t('input.sphereRadius1') }}</span>
         <input v-model.number="params.sphereRadius1" type="number" step="any" min="0.1"
           class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
         <span class="text-xs text-gray-400">nm</span>
-      </div>
-      <div v-if="needsR2" class="flex items-center gap-1">
-        <span class="text-gray-600 text-sm">{{ t('input.sphereRadius2') }}</span>
-        <input v-model.number="params.sphereRadius2" type="number" step="any" min="0.1"
-          class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
-        <span class="text-xs text-gray-400">nm</span>
+        <template v-if="needsR2">
+          <span class="text-gray-600 text-sm shrink-0">{{ t('input.sphereRadius2') }}</span>
+          <input v-model.number="params.sphereRadius2" type="number" step="any" min="0.1"
+            class="w-20 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-1 focus:ring-blue-500" />
+          <span class="text-xs text-gray-400">nm</span>
+        </template>
       </div>
     </div>
 

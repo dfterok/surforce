@@ -171,13 +171,13 @@ function doExportXlsx() {
         </span>
       </div>
       <div v-if="metrics" class="flex gap-2">
-        <button @click="doExportCsv"
-          class="text-xs px-2 py-1 border border-gray-300 rounded text-gray-600 hover:bg-gray-100 transition-colors">
-          {{ t('chart.exportCsv') }}
-        </button>
         <button @click="doExportXlsx"
-          class="text-xs px-2 py-1 border border-gray-300 rounded text-gray-600 hover:bg-gray-100 transition-colors">
+          class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs rounded-lg transition-colors">
           {{ t('chart.exportXlsx') }}
+        </button>
+        <button @click="doExportCsv"
+          class="px-3 py-1.5 border border-gray-300 text-gray-600 hover:bg-gray-100 text-xs rounded-lg transition-colors">
+          {{ t('chart.exportCsv') }}
         </button>
       </div>
     </div>

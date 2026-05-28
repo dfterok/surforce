@@ -261,15 +261,175 @@ function toggle() { showTheory.value = !showTheory.value }
         </div>
         <p class="text-gray-600 text-xs mb-3">短程指数衰减排斥力，d_nm 为距离 (nm)，特征衰减长度约 0.174 nm。本工具的独有特色。</p>
 
-        <p class="font-medium text-gray-700 mb-1">9.4 DLVO 合力：</p>
+        <p class="font-medium text-gray-700 mb-1">9.4 疏水力（Hydrophobic Force）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="P_{\text{hydrophobic}} = -\frac{K_{123}}{12\pi d^3}\exp\!\left(-\frac{d}{\lambda}\right)\;\text{(Pa)}" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">疏水表面间的长程吸引力。K₁₂₃ 为等效 Hamaker 常数 (J)，λ 为衰减波长 (m)。该力可显著增强疏水颗粒间的团聚。参考文献：Israelachvili (2011) Chapter 14。</p>
+
+        <p class="font-medium text-gray-700 mb-1">9.5 Lewis 酸碱力（Acid-Base Force）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="P_{\text{AB}} = -\frac{K_{\text{AB}}}{12\pi d^3}\exp\!\left(-\frac{d}{\lambda_{\text{AB}}}\right)\;\text{(Pa)}" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">极性表面间的 Lewis 酸碱（电子给受体）相互作用。K<sub>AB</sub> 可由水接触角 θ 通过 van Oss-Chaudhury-Good 理论计算：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="K_{\text{AB}} = 6\pi\left[\sqrt{\gamma_1^{\text{LW}}\gamma_2^{\text{LW}}}(1+\cos\theta_1)(1+\cos\theta_2)\right]" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">参考文献：van Oss et al. (1988), Israelachvili (2011)。</p>
+
+        <p class="font-medium text-gray-700 mb-1">9.6 DLVO 合力：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
           <FormulaDisplay latex="P_{\text{DLVO}} = P_{\text{EDL}} + P_{\text{vdW}}" />
         </div>
 
-        <p class="font-medium text-gray-700 mb-1">9.5 净力（含水化力）：</p>
+        <p class="font-medium text-gray-700 mb-1">9.7 XDLVO 合力：</p>
         <div class="bg-gray-50 rounded p-3 mb-3">
-          <FormulaDisplay latex="P_{\text{net}} = P_{\text{EDL}} + P_{\text{vdW}} + P_{\text{hy}}" />
+          <FormulaDisplay latex="P_{\text{XDLVO}} = P_{\text{EDL}} + P_{\text{vdW}} + P_{\text{hydrophobic}} + P_{\text{AB}}" />
         </div>
+
+        <p class="font-medium text-gray-700 mb-1">9.8 净力（含水化力）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="P_{\text{net}} = P_{\text{EDL}} + P_{\text{vdW}} + P_{\text{hy}} + P_{\text{hydrophobic}} + P_{\text{AB}}" />
+        </div>
+      </section>
+
+      <!-- 10. Geometry -->
+      <section>
+        <h3 class="font-semibold text-gray-800 border-b pb-1 mb-3">10. 几何构型与 Derjaguin 近似 / Geometry &amp; Derjaguin Approximation</h3>
+        <p class="text-gray-600 text-xs mb-3">本工具支持三种几何构型。对于非平板体系，采用 <strong>Derjaguin 近似</strong> 将平板压力 P(Pa) 转换为颗粒间作用力 F(N)。</p>
+
+        <p class="font-medium text-gray-700 mb-1">10.1 平板-平板 (Plate–Plate)：</p>
+        <p class="text-gray-600 text-xs mb-3">直接输出压力 P (Pa)。适用于层状黏土颗粒间相互作用、薄膜力分析等。</p>
+
+        <p class="font-medium text-gray-700 mb-1">10.2 球-平板 (Sphere–Plate) — Derjaguin 近似：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="F_{\text{sphere-plate}} = 2\pi R_1 \cdot P_{\text{plate}} \quad (N)" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">R₁ 为球的半径 (m)。Derjaguin 近似要求 R₁ ≫ d（球半径远大于表面间距），在此条件下可将弯曲表面局部近似为平板。</p>
+
+        <p class="font-medium text-gray-700 mb-1">10.3 球-球 (Sphere–Sphere) — Derjaguin 近似：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="F_{\text{sphere-sphere}} = 2\pi R_{\text{eff}} \cdot P_{\text{plate}}, \quad R_{\text{eff}} = \frac{R_1 R_2}{R_1 + R_2}" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">R<sub>eff</sub> 为有效半径（调和平均）。当 R₁ = R₂ = R 时，R<sub>eff</sub> = R/2。Derjaguin 近似对等径球的适用范围为 R/d > 10。</p>
+
+        <p class="text-gray-600 text-xs mb-2">Derjaguin 近似的适用条件和局限性：</p>
+        <ul class="text-gray-600 text-xs space-y-1 ml-3 list-disc list-inside mb-3">
+          <li>要求颗粒半径远大于表面间距（R/d > 10），对纳米颗粒需谨慎使用。</li>
+          <li>忽略了表面曲率对双电层结构的影响，在间距较大时误差增大。</li>
+          <li>对于精确计算，可采用 SEI（Surface Element Integration）方法。</li>
+        </ul>
+      </section>
+
+      <!-- 11. Stability Analysis -->
+      <section>
+        <h3 class="font-semibold text-gray-800 border-b pb-1 mb-3">11. 稳定性分析 / Colloidal Stability Analysis</h3>
+        <p class="text-gray-600 text-xs mb-3">基于经典 DLVO 理论的胶体稳定性分析，通过分析 DLVO 能量-距离曲线（P<sub>DLVO</sub> = P<sub>EDL</sub> + P<sub>vdW</sub>）提取关键稳定性指标。注意：此处使用 DLVO 力（不含水化力），因为 CCC 等概念基于经典 DLVO 理论。</p>
+
+        <p class="font-medium text-gray-700 mb-1">11.1 能量-距离曲线构建：</p>
+        <p class="text-gray-600 text-xs mb-2">对于平板构型，相互作用能（单位面积）通过对 DLVO 压力积分获得：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="V(d) = \int_d^{\infty} P_{\text{DLVO}}(d')\,\text{d}d' \quad (\text{J/m}^2)" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">对于球体构型，采用 Derjaguin 近似将力转换为相互作用能：F(d) = 2πR<sub>eff</sub>·P(d)，再积分得到 V(d) (J)。</p>
+
+        <p class="font-medium text-gray-700 mb-1">11.2 能量垒 V<sub>max</sub> / Energy Barrier：</p>
+        <p class="text-gray-600 text-xs mb-3">能量-距离曲线上的最大值。能量垒越高，胶体越稳定。当 V<sub>max</sub> / k<sub>B</sub>T > 15 时，体系被认为是稳定的；1 &lt; V<sub>max</sub> / k<sub>B</sub>T &lt; 15 为慢速凝聚区；V<sub>max</sub> / k<sub>B</sub>T &lt; 1 为快速凝聚区。</p>
+
+        <p class="font-medium text-gray-700 mb-1">11.3 初级最小值 V₁ / Primary Minimum：</p>
+        <p class="text-gray-600 text-xs mb-3">最小距离处的能量值，对应颗粒紧密接触状态。通常为深负值（强吸引），代表不可逆团聚。</p>
+
+        <p class="font-medium text-gray-700 mb-1">11.4 次级最小值 V₂ / Secondary Minimum：</p>
+        <p class="text-gray-600 text-xs mb-3">能量垒之后的浅势阱。次级最小值中的团聚通常是可逆的。对于较大颗粒（> 1 μm），次级最小值变得显著。</p>
+
+        <p class="font-medium text-gray-700 mb-1">11.5 临界凝聚浓度 CCC / Critical Coagulation Concentration：</p>
+        <p class="text-gray-600 text-xs mb-2">使能量垒恰好消失的电解质浓度。通过在 log(c) 空间进行二分搜索确定。对于 1:1 电解质，Schulze-Hardy 规则给出：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="\text{CCC} \propto \frac{1}{Z^2} \quad \text{(Schulze-Hardy 规则)}" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">CCC 是评价电解质对胶体稳定性影响的关键参数。CCC 越低，说明该电解质越容易引起团聚。</p>
+
+        <p class="font-medium text-gray-700 mb-1">11.6 稳定性比率 W / Stability Ratio：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="W = \exp\!\left(\frac{V_{\text{max}}}{k_B T}\right)" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">稳定性比率是快凝聚速率与慢凝聚速率之比。W 越大，凝聚越慢。当 W > 10⁵ 时可认为体系长期稳定。k<sub>B</sub> = 1.381×10⁻²³ J/K 为 Boltzmann 常数。</p>
+
+        <p class="font-medium text-gray-700 mb-1">11.7 稳定性状态分类：</p>
+        <ul class="text-gray-600 text-xs space-y-1 ml-3 list-disc list-inside mb-3">
+          <li><strong>稳定 (Stable)</strong>：V<sub>max</sub> / k<sub>B</sub>T > 15，颗粒几乎不发生团聚。</li>
+          <li><strong>慢速凝聚 (Slow Coagulation)</strong>：1 &lt; V<sub>max</sub> / k<sub>B</sub>T &lt; 15，颗粒缓慢团聚，速率受势垒高度控制。</li>
+          <li><strong>快速凝聚 (Fast Coagulation)</strong>：V<sub>max</sub> / k<sub>B</sub>T &lt; 1，能量垒几乎不存在，颗粒扩散控制速率团聚。</li>
+          <li><strong>无能垒 (No Barrier)</strong>：整个距离范围内无能量极大值，体系热力学不稳定。</li>
+        </ul>
+      </section>
+
+      <!-- 12. SCM Models -->
+      <section>
+        <h3 class="font-semibold text-gray-800 border-b pb-1 mb-3">12. 表面络合模型 / Surface Complexation Models (SCM)</h3>
+        <p class="text-gray-600 text-xs mb-3">表面络合模型将溶液化学（pH、离子浓度）与表面电荷/电势联系起来，是预测氧化物和黏土矿物表面化学行为的理论框架。本工具支持三种经典 SCM 模型，均基于 2-pK 质子化反应。</p>
+
+        <p class="font-medium text-gray-700 mb-1">12.1 扩散层模型 (DLM / Diffuse Layer Model)：</p>
+        <p class="text-gray-600 text-xs mb-3">最简单的 SCM。假设表面电荷直接与扩散层平衡，无 Stern 层。适用于低离子强度（I &lt; 0.1 M）体系。表面电荷-电势关系由 Grahame 方程直接给出。参考文献：Stumm &amp; Morgan (1996), Davis et al. (1978)。</p>
+
+        <p class="font-medium text-gray-700 mb-1">12.2 常电容模型 (CCM / Constant Capacitance Model)：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="\sigma_0 = C_1 \cdot \psi_0" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">引入内层电容 C₁ (F/m²)，将表面电荷与表面电势线性关联。C₁ 表征内 Helmholtz 面的介电性质。适用于中等离子强度、单一吸附实验数据的拟合。参考文献：Stumm et al. (1980), Goldberg et al. (2007)。</p>
+
+        <p class="font-medium text-gray-700 mb-1">12.3 三层模型 (TLM / Triple Layer Model)：</p>
+        <p class="text-gray-600 text-xs mb-2">最复杂的 SCM，包含内层 (o 面)、外层 (β 面) 和扩散层 (d 面)。支持阴/阳离子在 β 面的外层络合。</p>
+        <div class="bg-gray-50 rounded p-3 mb-2">
+          <FormulaDisplay latex="\sigma_0 + \sigma_\beta + \sigma_d = 0" />
+        </div>
+        <div class="bg-gray-50 rounded p-3 mb-2">
+          <FormulaDisplay latex="\sigma_0 = C_1(\psi_0 - \psi_\beta), \quad \sigma_\beta = C_2(\psi_\beta - \psi_d)" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">TLM 引入内层电容 C₁ 和外层电容 C₂，以及阳离子结合常数 log K₊ 和阴离子结合常数 log K₋。适用于宽离子强度范围的数据拟合。参考文献：Hayes &amp; Leckie (1987), Sahai &amp; Sverjensky (1997)。</p>
+
+        <p class="font-medium text-gray-700 mb-1">12.4 TLM 电解质络合反应：</p>
+        <div class="bg-gray-50 rounded p-3 mb-2">
+          <FormulaDisplay latex="\equiv\!\text{SO}^- + \text{M}^+ = \equiv\!\text{SO}^- \cdot \text{M}^+ \qquad K_+" />
+        </div>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="\equiv\!\text{SOH}_2^+ + \text{A}^- = \equiv\!\text{SOH}_2^+ \cdot \text{A}^- \qquad K_-" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">注意：Surforce 中 log K₊ 和 log K₋ 为直接络合反应的平衡常数，需从文献整体反应常数换算：log K₊ = log K<sub>M</sub> + pK<sub>a2</sub>，log K₋ = log K<sub>A</sub> − pK<sub>a1</sub>。</p>
+      </section>
+
+      <!-- 13. SCM Parameter Fitting -->
+      <section>
+        <h3 class="font-semibold text-gray-800 border-b pb-1 mb-3">13. SCM 参数拟合 / SCM Parameter Fitting</h3>
+        <p class="text-gray-600 text-xs mb-3">通过实验数据反向拟合 SCM 模型参数，实现模型与实验的定量对比。</p>
+
+        <p class="font-medium text-gray-700 mb-1">13.1 目标函数（Cost Function）：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="\chi^2 = \sum_{i=1}^{N}\left(\frac{y_i^{\text{exp}} - y_i^{\text{model}}(\mathbf{p})}{\sigma_i}\right)^2" />
+        </div>
+        <p class="text-gray-600 text-xs mb-3">其中 y<sub>i</sub><sup>exp</sup> 为实验观测值，y<sub>i</sub><sup>model</sup>(p) 为模型预测值，σ<sub>i</sub> 为测量不确定度，p 为待拟合参数向量。</p>
+
+        <p class="font-medium text-gray-700 mb-1">13.2 优化算法 — Nelder-Mead 单纯形法：</p>
+        <p class="text-gray-600 text-xs mb-3">采用下山单纯形法（Nelder-Mead / Amoeba）进行无梯度优化。该方法不需要计算目标函数的导数，适用于非光滑、多极值的目标函数。支持参数边界约束和多次随机重启以避免局部最优。</p>
+
+        <p class="font-medium text-gray-700 mb-1">13.3 可拟合参数：</p>
+        <ul class="text-gray-600 text-xs space-y-1 ml-3 list-disc list-inside mb-3">
+          <li><strong>表面化学参数</strong>：pK<sub>a1</sub>、pK<sub>a2</sub>、N<sub>s</sub></li>
+          <li><strong>电容参数</strong>：C₁ (CCM/TLM)、C₂ (TLM)</li>
+          <li><strong>电解质络合参数</strong>：log K₊、log K₋ (TLM)</li>
+          <li><strong>金属离子吸附参数</strong>：各离子的 log K<sub>M</sub></li>
+        </ul>
+
+        <p class="font-medium text-gray-700 mb-1">13.4 拟合优度评价：</p>
+        <div class="bg-gray-50 rounded p-3 mb-3">
+          <FormulaDisplay latex="R^2 = 1 - \frac{\sum(y_i^{\text{exp}} - y_i^{\text{model}})^2}{\sum(y_i^{\text{exp}} - \bar{y})^2}, \quad \text{RMSE} = \sqrt{\frac{1}{N}\sum(y_i^{\text{exp}} - y_i^{\text{model}})^2}" />
+        </div>
+
+        <p class="font-medium text-gray-700 mb-1">13.5 支持的数据类型：</p>
+        <ul class="text-gray-600 text-xs space-y-1 ml-3 list-disc list-inside mb-3">
+          <li><strong>吸附边</strong> (Adsorption Edge)：pH vs % adsorbed，适用于竞争吸附模式。</li>
+          <li><strong>表面电荷滴定</strong> (Surface Charge Titration)：pH vs σ<sub>total</sub>，适用于质子化模式。</li>
+        </ul>
       </section>
 
       <!-- References -->
@@ -350,6 +510,76 @@ function toggle() { showTheory.value = !showTheory.value }
             Sposito, G. (2008).
             <em>The Chemistry of Soils</em> (2nd ed.).
             Oxford University Press. — 黏土矿物表面电荷（永久 + 可变）的经典教材。
+          </li>
+          <li>
+            Derjaguin, B.V. (1934).
+            <em>Untersuchungen über die Reibung und Adhäsion, IV.</em>
+            <strong>Kolloid-Zeitschrift</strong>, 69(2), 155–164. — Derjaguin 近似法的原始文献，将平面间作用力转换为曲面间作用力。
+          </li>
+          <li>
+            Fuchs, N. (1934).
+            <em>Über die Stabilität und Aufladung der Aerosole.</em>
+            <strong>Zeitschrift für Physik</strong>, 89, 736–743. — 胶体稳定性 Fuchs 稳定性比理论的基础工作。
+          </li>
+          <li>
+            Reerink, H., Overbeek, J.T.G. (1954).
+            <em>The rate of coagulation as a measure of the stability of silver iodide sols.</em>
+            <strong>Discussions of the Faraday Society</strong>, 18, 74–84. — 稳定性比 W 与 CCC 的经典实验与理论分析。
+          </li>
+          <li>
+            Israelachvili, J.N., Pashley, R.M. (1982).
+            <em>The hydrophobic interaction is long range, decaying exponentially with distance.</em>
+            <strong>Nature</strong>, 300, 341–342. — 疏水作用力长程衰减特性的首次实验观测。
+          </li>
+          <li>
+            van Oss, C.J., Good, R.J., Chaudhury, M.K. (1988).
+            <em>Additive and nonadditive surface tension components and the interpretation of contact angles.</em>
+            <strong>Langmuir</strong>, 4(4), 884–891. — Lewis 酸碱作用理论与接触角方法。
+          </li>
+          <li>
+            van Oss, C.J. (2006).
+            <em>Interfacial Forces in Aqueous Media</em> (2nd ed.).
+            CRC Press. — 疏水力和 Lewis 酸碱力的系统理论框架。
+          </li>
+          <li>
+            Hayes, K.F., Leckie, J.O. (1987).
+            <em>Modeling ionic strength effects on cation adsorption at hydrous oxide/solution interfaces.</em>
+            <strong>Journal of Colloid and Interface Science</strong>, 115(2), 564–572. — TLM 模型在金属离子吸附中的经典应用。
+          </li>
+          <li>
+            Dzombak, D.A., Morel, F.M.M. (1990).
+            <em>Surface Complexation Modeling: Hydrous Ferric Oxide.</em>
+            Wiley. — 表面络合模型参数拟合的标准参考书。
+          </li>
+          <li>
+            Nelder, J.A., Mead, R. (1965).
+            <em>A simplex method for function minimization.</em>
+            <strong>The Computer Journal</strong>, 7(4), 308–313. — Nelder-Mead 单纯形优化算法的原始文献。
+          </li>
+          <li>
+            Goldberg, S., Criscenti, L.J., Turner, D.R., Davis, J.A., Cantrell, T.J. (2007).
+            <em>Adsorption–desorption processes in subsurface reactive transport modeling.</em>
+            <strong>Vadose Zone Journal</strong>, 6(3), 406–435. — 不同 SCM 模型（DLM, CCM, TLM）的系统比较。
+          </li>
+          <li>
+            Sahai, N., Sverjensky, D.A. (1997).
+            <em>Evaluation of internally consistent parameters for the triple-layer model from the molecular structure of the oxide/water interface.</em>
+            <strong>Geochimica et Cosmochimica Acta</strong>, 61(14), 2827–2842. — TLM 内层/外层电容的理论估算。
+          </li>
+          <li>
+            Stumm, W., Huang, C.P., Jenkins, S.R. (1970).
+            <em>Specific chemical interaction affecting the stability of dispersed systems.</em>
+            <strong>Croatia Chemica Acta</strong>, 42, 223–245. — 表面络合概念在胶体稳定性中的应用。
+          </li>
+          <li>
+            Christenson, H.K., Claesson, P.M. (2001).
+            <em>Direct measurements of the force between hydrophobic surfaces in water.</em>
+            <strong>Advances in Colloid and Interface Science</strong>, 91, 391–436. — 疏水作用力测量与机理的综述。
+          </li>
+          <li>
+            Hogg, R., Healy, T.W., Fuerstenau, D.W. (1966).
+            <em>Mutual coagulation of colloidal dispersions.</em>
+            <strong>Transactions of the Faraday Society</strong>, 62, 1638–1651. — 异质球体间 EDL 作用的经典解。
           </li>
         </ol>
       </section>
